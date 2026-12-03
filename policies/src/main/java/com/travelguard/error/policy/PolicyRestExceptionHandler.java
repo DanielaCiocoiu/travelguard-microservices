@@ -61,6 +61,7 @@ public class PolicyRestExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(errorResponse,new HttpHeaders(), HttpStatus.CONFLICT);
     }
 
+
     // 500
     @ExceptionHandler({ NullPointerException.class, IllegalArgumentException.class, IllegalStateException.class })
     /*500*/public ResponseEntity<PolicyErrorResponse> handleInternal(final RuntimeException ex) {
