@@ -1,7 +1,7 @@
-package com.mentoring.service.user;
+package com.travelguard.service.user;
 
-import com.mentoring.model.User;
-import com.mentoring.repository.UserRepository;
+import com.travelguard.model.User;
+import com.travelguard.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

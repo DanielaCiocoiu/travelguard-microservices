@@ -1,7 +1,7 @@
-package com.mentoring.service.policy;
+package com.travelguard.service.policy;
 
-import com.mentoring.model.Policy;
-import com.mentoring.model.Type;
+import com.travelguard.model.Policy;
+import com.travelguard.model.Type;
 import org.springframework.data.domain.Pageable;
 
 import java.io.ByteArrayInputStream;

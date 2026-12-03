@@ -1,6 +1,6 @@
-package com.mentoring.aspects;
+package com.travelguard.aspects;
 
-import com.mentoring.controller.PolicyController;
+import com.travelguard.controller.PolicyController;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.*;
 import org.slf4j.Logger;
@@ -18,22 +18,22 @@ public class PolicyServiceImlAspect {
     private static final Logger logger = LoggerFactory.getLogger(PolicyController.class);
 
     //Advice - when intercept logic
-    @Before("execution(* com.mentoring.service.policy.PolicyServiceIml.*(..))")
+    @Before("execution(* com.travelguard.service.policy.PolicyServiceIml.*(..))")
     public void logBeforeMethod() {
         logger.info("Method started at: " + Timestamp.from(Instant.now()));
     }
 
-    @After("execution(* com.mentoring.service.policy.PolicyServiceIml.*(..))")
+    @After("execution(* com.travelguard.service.policy.PolicyServiceIml.*(..))")
     public void logAfterMethod() {
         logger.info("Method ended at: " + Timestamp.from(Instant.now()));
     }
 
-    @AfterReturning(pointcut = "execution(* com.mentoring.service.policy.PolicyServiceIml.*(..))")
+    @AfterReturning(pointcut = "execution(* com.travelguard.service.policy.PolicyServiceIml.*(..))")
     public void afterReturningMethod(JoinPoint joinPoint) {
         logger.info("Target method: " + joinPoint.getSignature() + " has successfully executed returning ");
     }
 
-    @AfterThrowing(pointcut = "execution(* com.mentoring.service.policy.PolicyServiceIml.*(..))",
+    @AfterThrowing(pointcut = "execution(* com.travelguard.service.policy.PolicyServiceIml.*(..))",
             throwing = "throwedException")
     public void afterThrowingMethod(JoinPoint joinPoint, Exception throwedException) {
         logger.info("Target method: " + joinPoint.getSignature() + " didn`t executed returning " + throwedException);

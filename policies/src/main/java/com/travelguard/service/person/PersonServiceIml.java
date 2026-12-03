@@ -1,9 +1,9 @@
-package com.mentoring.service.person;
+package com.travelguard.service.person;
 
-import com.mentoring.error.person.PersonNotFoundException;
-import com.mentoring.error.person.PersonWrongAgeException;
-import com.mentoring.model.Person;
-import com.mentoring.repository.PersonRepository;
+import com.travelguard.error.person.PersonNotFoundException;
+import com.travelguard.error.person.PersonWrongAgeException;
+import com.travelguard.model.Person;
+import com.travelguard.repository.PersonRepository;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;

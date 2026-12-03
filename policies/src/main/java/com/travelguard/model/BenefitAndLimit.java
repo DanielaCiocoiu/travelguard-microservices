@@ -1,4 +1,4 @@
-package com.mentoring.model;
+package com.travelguard.model;
 
 public enum BenefitAndLimit {
     ACCIDENT_RISK, LAISURE_ACTIVITIES, SPORTS, HAZARDOUS_WORK;

@@ -1,9 +1,8 @@
-package com.mentoring;
+package com.travelguard;
 
-import com.mentoring.AuthApplication;
-import com.mentoring.model.ERole;
-import com.mentoring.model.Role;
-import com.mentoring.repository.UserRepository;
+import com.travelguard.model.ERole;
+import com.travelguard.model.Role;
+import com.travelguard.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;

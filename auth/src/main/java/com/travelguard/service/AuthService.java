@@ -1,11 +1,11 @@
-package com.mentoring.service;
+package com.travelguard.service;
 
-import com.mentoring.model.ERole;
-import com.mentoring.model.Role;
-import com.mentoring.model.User;
-import com.mentoring.payload.request.SignupRequest;
-import com.mentoring.repository.RoleRepository;
-import com.mentoring.repository.UserRepository;
+import com.travelguard.model.ERole;
+import com.travelguard.model.Role;
+import com.travelguard.model.User;
+import com.travelguard.payload.request.SignupRequest;
+import com.travelguard.repository.RoleRepository;
+import com.travelguard.repository.UserRepository;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

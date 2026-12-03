@@ -1,4 +1,4 @@
-package com.mentoring.payload.request;
+package com.travelguard.payload.request;
 
 import jakarta.validation.constraints.NotBlank;
 

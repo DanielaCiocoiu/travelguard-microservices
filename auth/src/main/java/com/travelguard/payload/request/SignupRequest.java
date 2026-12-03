@@ -1,7 +1,7 @@
-package com.mentoring.payload.request;
+package com.travelguard.payload.request;
 
-import com.mentoring.validation.PasswordMatching;
-import com.mentoring.validation.StrongPassword;
+import com.travelguard.validation.PasswordMatching;
+import com.travelguard.validation.StrongPassword;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

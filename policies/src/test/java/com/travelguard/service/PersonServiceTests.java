@@ -1,12 +1,12 @@
-package com.mentoring.service;
+package com.travelguard.service;
 
-import com.mentoring.controller.Setup;
-import com.mentoring.model.BenefitAndLimit;
-import com.mentoring.model.Person;
-import com.mentoring.model.Policy;
-import com.mentoring.model.Type;
-import com.mentoring.repository.PersonRepository;
-import com.mentoring.service.person.PersonServiceIml;
+import com.travelguard.controller.Setup;
+import com.travelguard.model.BenefitAndLimit;
+import com.travelguard.model.Person;
+import com.travelguard.model.Policy;
+import com.travelguard.model.Type;
+import com.travelguard.repository.PersonRepository;
+import com.travelguard.service.person.PersonServiceIml;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

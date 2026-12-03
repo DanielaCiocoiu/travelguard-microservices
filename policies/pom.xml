@@ -10,7 +10,7 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.mentoring</groupId>
+    <groupId>com.travelguard</groupId>
     <artifactId>policies</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>policies</name>

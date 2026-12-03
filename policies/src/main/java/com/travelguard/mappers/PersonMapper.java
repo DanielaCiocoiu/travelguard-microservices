@@ -1,7 +1,7 @@
-package com.mentoring.mappers;
+package com.travelguard.mappers;
 
-import com.mentoring.dto.PersonDto;
-import com.mentoring.model.Person;
+import com.travelguard.dto.PersonDto;
+import com.travelguard.model.Person;
 import org.mapstruct.InheritInverseConfiguration;
 import org.mapstruct.Mapper;
 

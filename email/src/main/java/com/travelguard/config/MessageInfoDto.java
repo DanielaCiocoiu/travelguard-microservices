@@ -1,4 +1,4 @@
-package com.mentoring.config;
+package com.travelguard.config;
 
 public class MessageInfoDto {
     private String name;

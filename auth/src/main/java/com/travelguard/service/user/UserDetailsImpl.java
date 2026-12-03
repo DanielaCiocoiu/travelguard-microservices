@@ -1,7 +1,7 @@
-package com.mentoring.service.user;
+package com.travelguard.service.user;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.mentoring.model.User;
+import com.travelguard.model.User;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;

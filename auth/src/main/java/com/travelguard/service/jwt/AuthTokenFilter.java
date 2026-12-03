@@ -1,6 +1,6 @@
-package com.mentoring.service.jwt;
+package com.travelguard.service.jwt;
 
-import com.mentoring.service.user.UserDetailsServiceImpl;
+import com.travelguard.service.user.UserDetailsServiceImpl;
 import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

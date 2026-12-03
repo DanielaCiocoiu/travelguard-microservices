@@ -1,8 +1,8 @@
-package com.mentoring.repository;
+package com.travelguard.repository;
 
 
-import com.mentoring.model.ERole;
-import com.mentoring.model.Role;
+import com.travelguard.model.ERole;
+import com.travelguard.model.Role;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.Optional;

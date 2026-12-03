@@ -1,4 +1,4 @@
-package com.mentoring;
+package com.travelguard;
 
 import org.springframework.boot.Banner;
 import org.springframework.boot.CommandLineRunner;

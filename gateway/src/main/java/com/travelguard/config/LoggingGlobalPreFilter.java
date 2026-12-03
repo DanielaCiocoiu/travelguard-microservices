@@ -1,4 +1,4 @@
-package com.mentoring.config;
+package com.travelguard.config;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

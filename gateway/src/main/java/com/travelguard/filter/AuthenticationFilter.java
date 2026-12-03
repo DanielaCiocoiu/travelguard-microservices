@@ -1,6 +1,6 @@
-package com.mentoring.filter;
+package com.travelguard.filter;
 
-import com.mentoring.util.JwtUtil;
+import com.travelguard.util.JwtUtil;
 import io.jsonwebtoken.Claims;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.gateway.filter.GatewayFilter;

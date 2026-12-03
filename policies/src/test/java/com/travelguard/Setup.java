@@ -1,9 +1,9 @@
-package com.mentoring.controller;
+package com.travelguard;
 
-import com.mentoring.model.BenefitAndLimit;
-import com.mentoring.model.Person;
-import com.mentoring.model.Policy;
-import com.mentoring.model.Type;
+import com.travelguard.model.BenefitAndLimit;
+import com.travelguard.model.Person;
+import com.travelguard.model.Policy;
+import com.travelguard.model.Type;
 
 import java.time.LocalDateTime;
 import java.util.List;

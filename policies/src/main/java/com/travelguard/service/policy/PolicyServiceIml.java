@@ -1,13 +1,13 @@
-package com.mentoring.service.policy;
+package com.travelguard.service.policy;
 
-import com.mentoring.dto.PolicyDto;
-import com.mentoring.error.policy.PolicyNotFoundException;
-import com.mentoring.mappers.PolicyMapper;
-import com.mentoring.model.Person;
-import com.mentoring.model.Policy;
-import com.mentoring.model.Type;
-import com.mentoring.repository.PolicyRepository;
-import com.mentoring.service.person.PersonServiceIml;
+import com.travelguard.dto.PolicyDto;
+import com.travelguard.error.policy.PolicyNotFoundException;
+import com.travelguard.mappers.PolicyMapper;
+import com.travelguard.model.Person;
+import com.travelguard.model.Policy;
+import com.travelguard.model.Type;
+import com.travelguard.repository.PolicyRepository;
+import com.travelguard.service.person.PersonServiceIml;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -1,4 +1,4 @@
-package com.mentoring.error.policy;
+package com.travelguard.error.policy;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;

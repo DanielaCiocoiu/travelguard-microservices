@@ -1,6 +1,6 @@
-package com.mentoring.service.policy;
+package com.travelguard.service.policy;
 
-import com.mentoring.model.Policy;
+import com.travelguard.model.Policy;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFFont;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;

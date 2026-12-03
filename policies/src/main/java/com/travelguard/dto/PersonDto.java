@@ -1,8 +1,8 @@
-package com.mentoring.dto;
+package com.travelguard.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.mentoring.model.Policy;
+import com.travelguard.model.Policy;
 
 import java.util.List;
 

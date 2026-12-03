@@ -1,7 +1,7 @@
-package com.mentoring.client;
+package com.travelguard.client;
 
 
-import com.mentoring.dto.PolicyDto;
+import com.travelguard.dto.PolicyDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

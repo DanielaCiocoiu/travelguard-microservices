@@ -1,4 +1,4 @@
-package com.mentoring.validation;
+package com.travelguard.validation;
 
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;

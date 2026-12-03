@@ -1,6 +1,6 @@
-package com.mentoring.service.person;
+package com.travelguard.service.person;
 
-import com.mentoring.model.Person;
+import com.travelguard.model.Person;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 

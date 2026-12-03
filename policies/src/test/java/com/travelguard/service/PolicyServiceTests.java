@@ -1,16 +1,16 @@
-package com.mentoring.service;
+package com.travelguard.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mentoring.controller.Setup;
-import com.mentoring.dto.PolicyDto;
-import com.mentoring.mappers.PolicyMapper;
-import com.mentoring.model.BenefitAndLimit;
-import com.mentoring.model.Person;
-import com.mentoring.model.Policy;
-import com.mentoring.model.Type;
-import com.mentoring.repository.PolicyRepository;
-import com.mentoring.service.person.PersonServiceIml;
-import com.mentoring.service.policy.PolicyServiceIml;
+import com.travelguard.controller.Setup;
+import com.travelguard.dto.PolicyDto;
+import com.travelguard.mappers.PolicyMapper;
+import com.travelguard.model.BenefitAndLimit;
+import com.travelguard.model.Person;
+import com.travelguard.model.Policy;
+import com.travelguard.model.Type;
+import com.travelguard.repository.PolicyRepository;
+import com.travelguard.service.person.PersonServiceIml;
+import com.travelguard.service.policy.PolicyServiceIml;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;

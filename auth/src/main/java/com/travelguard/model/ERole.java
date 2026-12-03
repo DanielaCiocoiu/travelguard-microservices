@@ -1,4 +1,4 @@
-package com.mentoring.model;
+package com.travelguard.model;
 
 public enum ERole {
   ROLE_USER,

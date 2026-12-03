@@ -1,20 +1,20 @@
-package com.mentoring.controller;
+package com.travelguard.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mentoring.dto.PersonDto;
-import com.mentoring.error.person.PersonNotFoundException;
-import com.mentoring.mappers.PersonMapperImpl;
-import com.mentoring.model.BenefitAndLimit;
-import com.mentoring.model.Person;
-import com.mentoring.model.Policy;
-import com.mentoring.model.Type;
-import com.mentoring.service.person.PersonService;
+import com.travelguard.Setup;
+import com.travelguard.dto.PersonDto;
+import com.travelguard.error.person.PersonNotFoundException;
+import com.travelguard.mappers.PersonMapperImpl;
+import com.travelguard.model.BenefitAndLimit;
+import com.travelguard.model.Person;
+import com.travelguard.model.Policy;
+import com.travelguard.model.Type;
+import com.travelguard.service.person.PersonService;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
-import org.mockito.Mockito;
 import org.mockito.Spy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,30 +22,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.mock.mockito.SpyBean;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD;
@@ -143,7 +133,7 @@ public class PersonControllerTests {
         Person person = person1;
         person.setId(1111);
         personDto = personMapper.toDto(person);
-        Mockito.doThrow(PersonNotFoundException.class).when(personService).findById(person.getId());
+        doThrow(PersonNotFoundException.class).when(personService).findById(person.getId());
         mockMvc.perform(get("/api/person/1")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andDo(print());

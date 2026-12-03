@@ -1,4 +1,4 @@
-package com.mentoring.error.policy;
+package com.travelguard.error.policy;
 
 public class PolicyNotFoundException extends RuntimeException {
     public PolicyNotFoundException(String message) {

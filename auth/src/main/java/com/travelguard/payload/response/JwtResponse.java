@@ -1,4 +1,4 @@
-package com.mentoring.payload.response;
+package com.travelguard.payload.response;
 
 import java.util.List;
 

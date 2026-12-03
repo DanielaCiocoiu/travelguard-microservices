@@ -1,12 +1,12 @@
-package com.mentoring.controller;
+package com.travelguard.controller;
 
-import com.mentoring.payload.request.LoginRequest;
-import com.mentoring.payload.request.SignupRequest;
-import com.mentoring.payload.response.JwtResponse;
-import com.mentoring.payload.response.MessageResponse;
-import com.mentoring.service.AuthService;
-import com.mentoring.service.jwt.JwtUtils;
-import com.mentoring.service.user.UserDetailsImpl;
+import com.travelguard.payload.request.LoginRequest;
+import com.travelguard.payload.request.SignupRequest;
+import com.travelguard.payload.response.JwtResponse;
+import com.travelguard.payload.response.MessageResponse;
+import com.travelguard.service.AuthService;
+import com.travelguard.service.jwt.JwtUtils;
+import com.travelguard.service.user.UserDetailsImpl;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

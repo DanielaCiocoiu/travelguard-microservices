@@ -1,4 +1,4 @@
-package com.mentoring.payload.response;
+package com.travelguard.payload.response;
 
 public class MessageResponse {
 	private String message;

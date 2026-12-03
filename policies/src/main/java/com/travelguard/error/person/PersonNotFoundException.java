@@ -1,4 +1,4 @@
-package com.mentoring.error.person;
+package com.travelguard.error.person;
 
 public class PersonNotFoundException extends RuntimeException {
     public PersonNotFoundException(String message) {

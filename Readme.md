@@ -392,5 +392,3 @@ Add screenshot here: docs/images/auth-flow.png
 ## License
 
 This project is intended for learning, demonstration, and portfolio use.
-
-

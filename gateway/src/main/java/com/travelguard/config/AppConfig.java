@@ -1,4 +1,4 @@
-package com.mentoring.config;
+package com.travelguard.config;
 
 import io.netty.resolver.DefaultAddressResolverGroup;
 import org.springframework.context.annotation.Bean;

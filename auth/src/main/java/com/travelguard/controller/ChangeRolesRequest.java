@@ -1,6 +1,6 @@
-package com.mentoring.controller;
+package com.travelguard.controller;
 
-import com.mentoring.model.ERole;
+import com.travelguard.model.ERole;
 import jakarta.validation.constraints.NotEmpty;
 
 import java.util.Set;

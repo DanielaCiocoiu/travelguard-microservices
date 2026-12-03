@@ -1,7 +1,7 @@
-package com.mentoring.mappers;
+package com.travelguard.mappers;
 
-import com.mentoring.dto.PolicyDto;
-import com.mentoring.model.Policy;
+import com.travelguard.dto.PolicyDto;
+import com.travelguard.model.Policy;
 import org.mapstruct.InheritInverseConfiguration;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

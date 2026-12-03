@@ -1,4 +1,4 @@
-package com.mentoring.service;
+package com.travelguard.service;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -6,9 +6,9 @@ import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.mentoring.service.jwt.AuthEntryPointJwt;
-import com.mentoring.service.jwt.AuthTokenFilter;
-import com.mentoring.service.user.UserDetailsServiceImpl;
+import com.travelguard.service.jwt.AuthEntryPointJwt;
+import com.travelguard.service.jwt.AuthTokenFilter;
+import com.travelguard.service.user.UserDetailsServiceImpl;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;

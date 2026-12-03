@@ -11,7 +11,7 @@
     </parent>
 
 
-    <groupId>com.mentoring</groupId>
+    <groupId>com.travelguard</groupId>
     <artifactId>email</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>email</name>
@@ -43,7 +43,7 @@
             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.mentoring</groupId>
+            <groupId>com.travelguard</groupId>
             <artifactId>policies</artifactId>
             <version>0.0.1-SNAPSHOT</version>
             <scope>compile</scope>

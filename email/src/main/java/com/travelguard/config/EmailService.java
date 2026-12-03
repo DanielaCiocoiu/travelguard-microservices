@@ -1,6 +1,6 @@
-package com.mentoring.config;
+package com.travelguard.config;
 
-import com.mentoring.service.policy.PolicyServiceIml;
+import com.travelguard.service.policy.PolicyServiceIml;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;

@@ -1,4 +1,4 @@
-package com.mentoring.exception;
+package com.travelguard.exception;
 
 public class MissingAuthorizationHeaderException extends RuntimeException {
     public MissingAuthorizationHeaderException(String message) {

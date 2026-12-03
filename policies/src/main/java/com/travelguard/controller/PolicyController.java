@@ -1,10 +1,10 @@
-package com.mentoring.controller;
+package com.travelguard.controller;
 
-import com.mentoring.dto.PolicyDto;
-import com.mentoring.mappers.PolicyMapper;
-import com.mentoring.model.Policy;
-import com.mentoring.model.Type;
-import com.mentoring.service.policy.PolicyService;
+import com.travelguard.dto.PolicyDto;
+import com.travelguard.mappers.PolicyMapper;
+import com.travelguard.model.Policy;
+import com.travelguard.model.Type;
+import com.travelguard.service.policy.PolicyService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;

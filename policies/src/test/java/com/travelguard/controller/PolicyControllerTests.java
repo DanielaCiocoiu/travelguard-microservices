@@ -1,14 +1,15 @@
-package com.mentoring.controller;
+package com.travelguard.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mentoring.dto.PolicyDto;
-import com.mentoring.mappers.PolicyMapperImpl;
-import com.mentoring.model.BenefitAndLimit;
-import com.mentoring.model.Person;
-import com.mentoring.model.Policy;
-import com.mentoring.model.Type;
-import com.mentoring.service.policy.PolicyExcel;
-import com.mentoring.service.policy.PolicyService;
+import com.travelguard.Setup;
+import com.travelguard.dto.PolicyDto;
+import com.travelguard.mappers.PolicyMapperImpl;
+import com.travelguard.model.BenefitAndLimit;
+import com.travelguard.model.Person;
+import com.travelguard.model.Policy;
+import com.travelguard.model.Type;
+import com.travelguard.service.policy.PolicyExcel;
+import com.travelguard.service.policy.PolicyService;
 import org.aspectj.lang.annotation.Before;
 import org.junit.BeforeClass;
 import org.junit.jupiter.api.Assumptions;
@@ -17,10 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
-import org.mockito.Mockito;
 import org.mockito.Spy;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -32,9 +30,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.client.HttpClientErrorException;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -213,10 +209,9 @@ public class PolicyControllerTests {
         ByteArrayInputStream in = policyExcel.tutorialsToExcel(people);
         when(policyService.exportExcel()).thenReturn(in);
         MvcResult result = mockMvc
-                .perform(MockMvcRequestBuilders
-                        .get("/api/exportToExcel")
+                .perform(get("/api/exportToExcel")
                         .contentType(MediaType.APPLICATION_OCTET_STREAM))
-                .andExpect(MockMvcResultMatchers.status()
+                .andExpect(status()
                         .is(200))
                 .andReturn();
         assertNotNull(result);
@@ -227,7 +222,7 @@ public class PolicyControllerTests {
     @Test
     public void testExportExcelIsNull() {
         List<Policy> policyList = new ArrayList<>();
-        Mockito.when(policyService.findAll()).thenReturn(policyList);
+        when(policyService.findAll()).thenReturn(policyList);
         ByteArrayInputStream in = policyExcel.tutorialsToExcel(policyList);
         assertNotNull(in);
     }
@@ -235,7 +230,7 @@ public class PolicyControllerTests {
     @Test
     public void testExportExcelFindAllPolicies() {
         policyList = List.of(policyOb, policyOb1, policyOb2);
-        Mockito.when(policyService.findAll()).thenReturn(policyList);
+        when(policyService.findAll()).thenReturn(policyList);
         ByteArrayInputStream in = policyExcel.tutorialsToExcel(policyList);
         assertEquals(3, policyList.size());
     }

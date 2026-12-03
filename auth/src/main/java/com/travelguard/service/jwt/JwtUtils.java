@@ -1,6 +1,6 @@
-package com.mentoring.service.jwt;
+package com.travelguard.service.jwt;
 
-import com.mentoring.service.user.UserDetailsImpl;
+import com.travelguard.service.user.UserDetailsImpl;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;

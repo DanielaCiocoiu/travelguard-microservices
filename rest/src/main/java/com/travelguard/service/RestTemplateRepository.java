@@ -1,7 +1,6 @@
-package com.mentoring.service;
+package com.travelguard.service;
 
-import com.mentoring.model.Person;
-import com.mentoring.model.Policy;
+import com.travelguard.model.Policy;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
 

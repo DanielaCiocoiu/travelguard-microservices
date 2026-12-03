@@ -1,4 +1,4 @@
-package com.mentoring.exception;
+package com.travelguard.exception;
 
 public class UnauthorizedAccessException extends RuntimeException {
     public UnauthorizedAccessException(String message) {

@@ -1,6 +1,6 @@
-package com.mentoring.repository;
+package com.travelguard.repository;
 
-import com.mentoring.model.User;
+import com.travelguard.model.User;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.Optional;

@@ -1,8 +1,8 @@
-package com.mentoring.service;
+package com.travelguard.service;
 
-import com.mentoring.client.PoliciesServiceClient;
-import com.mentoring.dto.PolicyDto;
-import com.mentoring.exception.NotFoundException;
+import com.travelguard.client.PoliciesServiceClient;
+import com.travelguard.dto.PolicyDto;
+import com.travelguard.exception.NotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.stereotype.Service;

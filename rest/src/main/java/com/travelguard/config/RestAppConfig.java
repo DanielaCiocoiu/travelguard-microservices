@@ -1,4 +1,4 @@
-package com.mentoring.config;
+package com.travelguard.config;
 
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.context.annotation.Bean;

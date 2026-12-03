@@ -9,7 +9,7 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 
-	<groupId>com.mentoring</groupId>
+	<groupId>com.travelguard</groupId>
 	<artifactId>rest</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>rest</name>
@@ -41,13 +41,13 @@
 			<scope>test</scope>
 		</dependency>
 		<dependency>
-			<groupId>com.mentoring</groupId>
+			<groupId>com.travelguard</groupId>
 			<artifactId>policies</artifactId>
 			<version>0.0.1-SNAPSHOT</version>
 			<scope>compile</scope>
 		</dependency>
 		<dependency>
-			<groupId>com.mentoring</groupId>
+			<groupId>com.travelguard</groupId>
 			<artifactId>policies</artifactId>
 			<version>0.0.1-SNAPSHOT</version>
 			<scope>compile</scope>

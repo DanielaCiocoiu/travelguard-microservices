@@ -1,7 +1,7 @@
-package com.mentoring.controller;
+package com.travelguard.controller;
 
-import com.mentoring.dto.PolicyDto;
-import com.mentoring.service.RestTemplateService;
+import com.travelguard.dto.PolicyDto;
+import com.travelguard.service.RestTemplateService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;

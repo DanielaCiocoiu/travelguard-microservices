@@ -1,11 +1,10 @@
-package com.mentoring.controller;
+package com.travelguard.controller;
 
-import com.mentoring.controller.AdminController;
-import com.mentoring.service.AuthService;
-import com.mentoring.service.WebSecurityConfig;
-import com.mentoring.service.jwt.AuthEntryPointJwt;
-import com.mentoring.service.jwt.JwtUtils;
-import com.mentoring.service.user.UserDetailsServiceImpl;
+import com.travelguard.service.AuthService;
+import com.travelguard.service.WebSecurityConfig;
+import com.travelguard.service.jwt.AuthEntryPointJwt;
+import com.travelguard.service.jwt.JwtUtils;
+import com.travelguard.service.user.UserDetailsServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -16,7 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Set;
 
-import static com.mentoring.model.ERole.ROLE_ADMIN;
+import static com.travelguard.model.ERole.ROLE_ADMIN;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;

@@ -1,4 +1,4 @@
-package com.mentoring.model;
+package com.travelguard.model;
 
 
 import org.springframework.data.annotation.Id;

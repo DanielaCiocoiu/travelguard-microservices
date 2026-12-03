@@ -1,4 +1,4 @@
-package com.mentoring.model;
+package com.travelguard.model;
 
 public enum Type {
     VISITOR_INSURANCE, SCHENGEN_INSURANCE, GROUP_TRAVEL_INSURANCE,

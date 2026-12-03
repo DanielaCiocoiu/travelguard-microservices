@@ -1,10 +1,10 @@
-package com.mentoring.service;
+package com.travelguard.service;
 
-import com.mentoring.model.ERole;
-import com.mentoring.model.Role;
-import com.mentoring.model.User;
-import com.mentoring.repository.RoleRepository;
-import com.mentoring.repository.UserRepository;
+import com.travelguard.model.ERole;
+import com.travelguard.model.Role;
+import com.travelguard.model.User;
+import com.travelguard.repository.RoleRepository;
+import com.travelguard.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;

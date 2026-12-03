@@ -1,6 +1,6 @@
-package com.mentoring.controller;
+package com.travelguard.controller;
 
-import com.mentoring.service.AuthService;
+import com.travelguard.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;

@@ -1,7 +1,7 @@
-package com.mentoring.repository;
+package com.travelguard.repository;
 
-import com.mentoring.model.Person;
-import com.mentoring.model.Policy;
+import com.travelguard.model.Person;
+import com.travelguard.model.Policy;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

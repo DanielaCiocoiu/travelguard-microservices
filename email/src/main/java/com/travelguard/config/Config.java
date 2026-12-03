@@ -1,4 +1,4 @@
-package com.mentoring.config;
+package com.travelguard.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

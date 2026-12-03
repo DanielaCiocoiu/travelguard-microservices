@@ -1,6 +1,6 @@
-package com.mentoring.util;
+package com.travelguard.util;
 
-import com.mentoring.exception.PermissionException;
+import com.travelguard.exception.PermissionException;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;

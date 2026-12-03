@@ -1,6 +1,6 @@
-package com.mentoring.config;
+package com.travelguard.config;
 
-import com.mentoring.filter.AuthenticationFilter;
+import com.travelguard.filter.AuthenticationFilter;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.cloud.netflix.hystrix.EnableHystrix;
@@ -9,10 +9,14 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @EnableHystrix
-//@RequiredArgsConstructor
 public class GatewayConfig {
 
-    private static final AuthenticationFilter filter = null;
+    private final AuthenticationFilter filter;
+
+    // constructor injection: Spring injecteaza bean-ul AuthenticationFilter (@Component)
+    public GatewayConfig(AuthenticationFilter filter) {
+        this.filter = filter;
+    }
 
     @Bean
     public RouteLocator routes(RouteLocatorBuilder builder) {

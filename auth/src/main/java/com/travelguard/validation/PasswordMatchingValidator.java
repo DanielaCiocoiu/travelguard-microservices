@@ -1,6 +1,6 @@
-package com.mentoring.validation;
+package com.travelguard.validation;
 
-import com.mentoring.payload.request.SignupRequest;
+import com.travelguard.payload.request.SignupRequest;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
