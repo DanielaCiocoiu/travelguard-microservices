@@ -12,9 +12,6 @@ import java.lang.annotation.Target;
 @Target({ ElementType.TYPE })
 @Retention(RetentionPolicy.RUNTIME)
 public @interface PasswordMatching {
-    String password();
-
-    String confirmPassword();
 
     String message() default "Passwords must match!";
 
@@ -22,9 +19,5 @@ public @interface PasswordMatching {
 
     Class<? extends Payload>[] payload() default {};
 
-    @Target({ ElementType.TYPE })
-    @Retention(RetentionPolicy.RUNTIME)
-    @interface List {
-        PasswordMatching[] value();
-    }
+
 }

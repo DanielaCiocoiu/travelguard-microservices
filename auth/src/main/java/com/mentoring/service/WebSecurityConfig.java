@@ -78,8 +78,8 @@ public class WebSecurityConfig {
                 .httpBasic().disable()
                 .authorizeHttpRequests(auth -> auth
 
-                        .requestMatchers("/auth/signin", "/auth/signup", "/auth/test/**", "/h2-console/**", "/restTemplate/**").permitAll()
-                        .and()
+                        .requestMatchers("/auth/signin", "/auth/signup", "/auth/test/**").permitAll()
+                        .anyRequest().authenticated()   // unmatched requests are denied by default in Spring Security 6
                 );
 
         http.headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin).disable());

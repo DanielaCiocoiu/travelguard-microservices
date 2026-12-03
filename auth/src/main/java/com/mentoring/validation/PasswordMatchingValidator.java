@@ -1,25 +1,20 @@
 package com.mentoring.validation;
 
+import com.mentoring.payload.request.SignupRequest;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import org.springframework.beans.BeanWrapperImpl;
 
-public class PasswordMatchingValidator implements ConstraintValidator<PasswordMatching, Object> {
+import java.util.Objects;
 
-    private String password;
-    private String confirmPassword;
+public class PasswordMatchingValidator implements ConstraintValidator<PasswordMatching, SignupRequest> {
 
-    @Override
-    public void initialize(PasswordMatching matching) {
-        this.password = matching.password();
-        this.confirmPassword = matching.confirmPassword();
-    }
 
     @Override
-    public boolean isValid(Object value, ConstraintValidatorContext constraintValidatorContext) {
-        Object passwordValue = new BeanWrapperImpl(value).getPropertyValue(password);
-        Object confirmPasswordValue = new BeanWrapperImpl(value).getPropertyValue(confirmPassword);
+    public boolean isValid(SignupRequest signupRequest, ConstraintValidatorContext constraintValidatorContext) {
+        if (signupRequest == null) {
+            return true; // Consider null as valid, or handle it according to your requirements
+        }
 
-        return (passwordValue != null) ? passwordValue.equals(confirmPasswordValue) : confirmPasswordValue == null;
+        return Objects.equals(signupRequest.password(), signupRequest.confirmPassword());
     }
 }
