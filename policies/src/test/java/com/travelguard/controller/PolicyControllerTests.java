@@ -1,7 +1,6 @@
 package com.travelguard.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.travelguard.Setup;
 import com.travelguard.dto.PolicyDto;
 import com.travelguard.mappers.PolicyMapperImpl;
 import com.travelguard.model.BenefitAndLimit;
@@ -20,6 +19,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Spy;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.mock.mockito.SpyBean;
@@ -50,6 +50,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @ExtendWith(SpringExtension.class)
 @WebMvcTest(value = PolicyController.class)
+// teste de logica a controllerului: filtrele de securitate sunt oprite intentionat.
+// Regulile de acces (401/403 pe roluri) sunt testate separat in PolicySecurityTest.
+@AutoConfigureMockMvc(addFilters = false)
 @DirtiesContext(classMode = AFTER_EACH_TEST_METHOD)
 public class PolicyControllerTests {
     @Autowired

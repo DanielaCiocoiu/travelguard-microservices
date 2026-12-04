@@ -1,4 +1,4 @@
-package com.travelguard;
+package com.travelguard.controller;
 
 import com.travelguard.model.BenefitAndLimit;
 import com.travelguard.model.Person;

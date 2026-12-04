@@ -58,7 +58,7 @@ public class PolicyServiceTests {
 
     @BeforeAll
     static void initBeforeAll() {
-        person = Setup.personBuilder("Maria", 22, "romanian", List.of());
+        person = Setup.personBuilder("Maria", 22, "spanish", List.of());
         person1 = Setup.personBuilder("Irina", 50, "american", List.of());
         person2 = Setup.personBuilder("Iona", 22, "romanian", List.of());
         policy = Setup.policyBuilder(1, true, Type.MISSIONARY_INSURANCE, BenefitAndLimit.LAISURE_ACTIVITIES, 150.0, LocalDateTime.of(2022, 1, 1, 0, 0), LocalDateTime.of(2022, 12, 31, 0, 0), List.of(person));
@@ -128,7 +128,6 @@ public class PolicyServiceTests {
         verify(policyRepository).save(policy);
     }
 
-    @Disabled
     @Test
     public void testExportExcel() {
         policyList = List.of(policy, policy1, policy2);

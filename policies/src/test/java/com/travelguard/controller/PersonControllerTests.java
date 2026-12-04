@@ -1,7 +1,6 @@
 package com.travelguard.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.travelguard.Setup;
 import com.travelguard.dto.PersonDto;
 import com.travelguard.error.person.PersonNotFoundException;
 import com.travelguard.mappers.PersonMapperImpl;
@@ -19,6 +18,7 @@ import org.mockito.Spy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.mock.mockito.SpyBean;
@@ -47,6 +47,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @ExtendWith(SpringExtension.class)
 @WebMvcTest(value = PersonController.class)
+// teste de logica a controllerului: filtrele de securitate sunt oprite intentionat.
+// Regulile de acces (401/403 pe roluri) sunt testate in PolicySecurityTest (acelasi SecurityConfig).
+@AutoConfigureMockMvc(addFilters = false)
 @DirtiesContext(classMode = AFTER_EACH_TEST_METHOD)
 public class PersonControllerTests {
     private static final Logger logger
