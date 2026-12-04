@@ -1,11 +1,8 @@
 spring:
   application:
     name: GATEWAY
-  cloud:
-    gateway:
-      discovery:
-        locator:
-          enabled: true
+  # discovery.locator.enabled scos: crea rute automate /AUTH/**, /POLICIES/** etc.
+  # Toate rutele sunt acum explicite in GatewayConfig.
 
 eureka:
   client:
@@ -15,34 +12,7 @@ eureka:
 server:
   port: 8080
 
-  #option for configure routes in yml
-  #spring:
-  #  cloud:
-  #    gateway:
-  #      routes:
-  #
-  #        - id: auth
-  #          uri: lb://AUTH
-  #          predicates:
-  #            - Path=/auth/**
+app:
+  jwt:
 
-  #        - id: policies
-  #          uri: lb://POLICIES
-  #          predicates:
-  #            - Path=/api/**
-  #          filters:
-  #            - AuthenticationFilter
-  #
-  #        - id: rest
-  #          uri: lb://REST
-  #          predicates:
-  #            - Path=/restTemplate/**
-  #          filters:
-  #            - AuthenticationFilter
-  #
-  #        - id: email
-  #          uri: lb://EMAIL
-  #          predicates:
-  #            - Path=/apiEmail/**
-  #          filters:
-  #            - AuthenticationFilter
+    secret: ${JWT_SECRET}
