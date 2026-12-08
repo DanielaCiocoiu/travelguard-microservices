@@ -59,7 +59,7 @@ public class AuthTokenFilter extends OncePerRequestFilter {
             request.setAttribute("exception", ex);
             throw ex;
         } catch (Exception e) {
-            logger.error("Cannot set user authentication: {}", e);
+            logger.error("Cannot set user authentication", e);
         }
 
         filterChain.doFilter(request, response);
