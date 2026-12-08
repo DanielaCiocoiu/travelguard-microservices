@@ -11,18 +11,18 @@ import com.travelguard.model.Type;
 import com.travelguard.repository.PolicyRepository;
 import com.travelguard.service.person.PersonServiceIml;
 import com.travelguard.service.policy.PolicyServiceIml;
-import org.junit.jupiter.api.BeforeAll;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -48,16 +48,16 @@ public class PolicyServiceTests {
     private PolicyServiceIml policyServiceIml;
     @Mock
     private PersonServiceIml personServiceIml;
-    private static Policy policy, policy1, policy2;
-    private static Person person, person1, person2;
+    private  Policy policy, policy1, policy2;
+    private  Person person, person1, person2;
     private List<Policy> policyList;
     private List<PolicyDto> policyDtos;
     private ObjectMapper objectMapper;
-    private static PolicyDto policyDto;
+    private PolicyDto policyDto;
 
 
-    @BeforeAll
-    static void initBeforeAll() {
+    @BeforeEach
+    void initBeforeEach() {
         person = Setup.personBuilder("Maria", 22, "spanish", List.of());
         person1 = Setup.personBuilder("Irina", 50, "american", List.of());
         person2 = Setup.personBuilder("Iona", 22, "romanian", List.of());
@@ -102,7 +102,7 @@ public class PolicyServiceTests {
     }
 
     @Test
-    public void whenSavePoliciy_shouldReturnPolicy() {
+    public void whenSavePolicy_shouldReturnPolicy() {
         Policy policy = policy1;
         when(policyRepository.save(ArgumentMatchers.any(Policy.class))).thenReturn(policy);
         Policy created = policyServiceIml.save(policy);
@@ -129,11 +129,24 @@ public class PolicyServiceTests {
     }
 
     @Test
-    public void testExportExcel() {
+    public void testExportExcel() throws IOException {
         policyList = List.of(policy, policy1, policy2);
-        Mockito.when(policyRepository.findAll()).thenReturn(policyList);
-        ByteArrayInputStream in = policyServiceIml.exportExcel();
-        assertNotNull(in);
+        when(policyRepository.findAll()).thenReturn(policyList);
+
+        try (XSSFWorkbook workbook = new XSSFWorkbook(policyServiceIml.exportExcel())) {
+            Sheet sheet = workbook.getSheetAt(0);
+
+            assertEquals("Travel insurance policies", sheet.getSheetName());
+            assertEquals(4, sheet.getPhysicalNumberOfRows()); // 1 header + 3 policies
+            assertEquals(Type.MISSIONARY_INSURANCE.toString(), sheet.getRow(1).getCell(3).getStringCellValue());
+            assertEquals(160.0, sheet.getRow(2).getCell(5).getNumericCellValue());
+
+            // datele vin din fixture-ul policy1 (Setup.policyBuilder): issue 2022-12-31, last day 2022-01-01
+            Cell issueDate = sheet.getRow(2).getCell(6);
+            assertEquals(LocalDateTime.of(2022, 12, 31, 0, 0), issueDate.getLocalDateTimeCellValue());
+            assertEquals("yyyy-mm-dd", issueDate.getCellStyle().getDataFormatString());
+            assertEquals(LocalDateTime.of(2022, 1, 1, 0, 0), sheet.getRow(2).getCell(7).getLocalDateTimeCellValue());
+        }
     }
 
     @Test
@@ -158,9 +171,8 @@ public class PolicyServiceTests {
                 (firstDate, lastDate, person.getId());
         // Assert
         assertNotNull(expectedResult);
-        assertEquals(expectedResult, expectedResult);
         assertEquals(expectedResult.get(firstDate), expectedResult.get(lastDate));
-        assertEquals(expectedResult.get(firstDate), expectedResult.get(lastDate));
+        verify(personServiceIml, times(1)).findById(person.getId());
     }
 }
 

@@ -3,6 +3,7 @@ package com.travelguard.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.Builder;
 import org.hibernate.annotations.OnDelete;
@@ -41,9 +42,11 @@ public class Policy {
     private double price;
 
     @Column(name = "issue_date")
+    @NotNull
     private LocalDateTime issueDate;
 
     @Column(name = "last_day_coverage_period")
+    @NotNull
     private LocalDateTime lastDayCoveragePeriod;
 
     @OneToMany(cascade = CascadeType.ALL, fetch=FetchType.EAGER, orphanRemoval=true)
