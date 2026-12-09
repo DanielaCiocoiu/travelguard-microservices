@@ -74,9 +74,9 @@ public class PersonControllerTests {
 
     @BeforeAll
     static void initBeforeAll() {
-        policyOb = Setup.policyBuilder(1, true, Type.MISSIONARY_INSURANCE, BenefitAndLimit.LAISURE_ACTIVITIES, 150.0, null, null, null);
-        policyOb1 = Setup.policyBuilder(2, true, Type.GROUP_TRAVEL_INSURANCE, BenefitAndLimit.SPORTS, 160.00, null, null, null);
-        policyOb2 = Setup.policyBuilder(3, true, Type.BUSINESS_TRAVEL_INSURANCE, BenefitAndLimit.HAZARDOUS_WORK, 170.00, null, null, null);
+        policyOb = Setup.policyBuilder(1, true, Type.MISSIONARY_INSURANCE, BenefitAndLimit.LAISURE_ACTIVITIES, 150.0, null, null);
+        policyOb1 = Setup.policyBuilder(2, true, Type.GROUP_TRAVEL_INSURANCE, BenefitAndLimit.SPORTS, 160.00, null, null);
+        policyOb2 = Setup.policyBuilder(3, true, Type.BUSINESS_TRAVEL_INSURANCE, BenefitAndLimit.HAZARDOUS_WORK, 170.00, null, null);
 
         person = Setup.personBuilder("Maria", 22, "romanian", List.of(policyOb, policyOb1, policyOb2));
         person1 = Setup.personBuilder("Irina", 50, "american", List.of(policyOb, policyOb1, policyOb2));

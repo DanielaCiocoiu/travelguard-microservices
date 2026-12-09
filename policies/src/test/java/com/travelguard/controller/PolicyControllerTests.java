@@ -83,13 +83,13 @@ public class PolicyControllerTests {
         person2 = Setup.personBuilder("Iona", 22, "romanian", List.of());
         policyOb = Setup.policyBuilder(1, true, Type.MISSIONARY_INSURANCE, BenefitAndLimit.LAISURE_ACTIVITIES, 150.0,
                 LocalDateTime.of(2022, 1, 1, 0, 0), LocalDateTime.of(
-                        2022, 12, 31, 0, 0), List.of(person1));
+                        2022, 12, 31, 0, 0));
         policyOb1 = Setup.policyBuilder(2, true, Type.GROUP_TRAVEL_INSURANCE, BenefitAndLimit.SPORTS, 160.00, LocalDateTime.of(
-                2022, 12, 31, 0, 0), LocalDateTime.of(2022, 1, 1, 0, 0), List.of(person1));
+                2022, 12, 31, 0, 0), LocalDateTime.of(2022, 1, 1, 0, 0));
         policyOb2 = Setup.policyBuilder(3, true, Type.BUSINESS_TRAVEL_INSURANCE, BenefitAndLimit.HAZARDOUS_WORK, 170.00, LocalDateTime.of(
-                2022, 12, 31, 0, 0), LocalDateTime.of(2022, 1, 1, 0, 0), List.of(person2));
+                2022, 12, 31, 0, 0), LocalDateTime.of(2022, 1, 1, 0, 0));
         policyDto = new PolicyDto(1, true, Type.MISSIONARY_INSURANCE, BenefitAndLimit.LAISURE_ACTIVITIES, 150.0, LocalDateTime.of(
-                2022, 1, 1, 0, 0), LocalDateTime.of(2022, 12, 31, 0, 0), List.of(person1), Person.builder().build(), 1);
+                2022, 1, 1, 0, 0), LocalDateTime.of(2022, 12, 31, 0, 0), Person.builder().build(), 1);
     }
 
     @BeforeEach
@@ -160,7 +160,7 @@ public class PolicyControllerTests {
     @DirtiesContext(methodMode = DirtiesContext.MethodMode.BEFORE_METHOD)
      public void testAddPolicy() throws Exception {
         Policy newOb = new Policy(0, 1, true, Type.MISSIONARY_INSURANCE, BenefitAndLimit.LAISURE_ACTIVITIES, 150.0,
-                null, null, List.of(person1), new Person());
+                null, null, new Person());
         mockMvc.perform(MockMvcRequestBuilders.post("/api/policy")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(asJsonString(newOb))
@@ -173,7 +173,7 @@ public class PolicyControllerTests {
     @DirtiesContext(methodMode = DirtiesContext.MethodMode.AFTER_METHOD)
     public void testUpdatePolicy() throws Exception {
         Policy newOb = new Policy(0, 1, true, Type.MISSIONARY_INSURANCE, BenefitAndLimit.LAISURE_ACTIVITIES, 150.0,
-                null, null, List.of(person1), new Person());
+                null, null, new Person());
         mockMvc.perform(MockMvcRequestBuilders.put("/api/policy")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(asJsonString(newOb))

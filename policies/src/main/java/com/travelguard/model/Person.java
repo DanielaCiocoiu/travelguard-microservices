@@ -2,10 +2,10 @@ package com.travelguard.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
-import lombok.*;
+import lombok.Builder;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 @Entity
 @Table(name = "persons")
@@ -17,11 +17,10 @@ public class Person {
     @Column(name = "id", unique = true)
     private Integer id;
 
-    @Size(max = 20, message = "First name should have with maximum length of 200 characters")
+    @Size(max = 60, message = "Name should have a maximum length of 60 characters")
     @Column(name = "name")
     private String name;
 
-    @Positive
     @Min(value = 18, message = "Age must be greater than or equal to 18")
     @Max(value = 60, message = "Age must be less than or equal to 60")
     @Column(name = "age")
@@ -30,43 +29,33 @@ public class Person {
     @Column(name = "nationality")
     private String nationality;
 
-    //kind of compromised solution  for a particular usage when we need to fetch the associated collection for most of our use cases., avoid LazyInitializationException
-    @OneToMany(cascade = CascadeType.PERSIST, fetch=FetchType.EAGER, orphanRemoval=true,mappedBy="createdBy")
+    // Partea inversă a relației: FK-ul (policies.person_id) e deținut de Policy.createdBy.
+    // Fără cascade și fără orphanRemoval: polițele sunt înregistrări de business (audit),
+    // nu se șterg niciodată ca efect secundar. Ștergerea unei persoane cu polițe e blocată de FK.
+    @OneToMany(mappedBy = "createdBy", fetch = FetchType.EAGER)
     private List<Policy> policyList;
-
-    public Person(String name, Integer age, String nationality, List<Policy> policyList) {
-        this.name = name;
-        this.age = age;
-        this.nationality = nationality;
-        this.policyList = policyList;
-    }
 
     public Person(Integer id, String name, Integer age, String nationality, List<Policy> policyList) {
         this.id = id;
         this.name = name;
         this.age = age;
         this.nationality = nationality;
-        this.policyList = policyList;
+        // listă proprie și mutabilă: builder-ul trimite null, testele trimit List.of()
+        this.policyList = policyList == null ? new ArrayList<>() : new ArrayList<>(policyList);
     }
 
     public Person() {
+        this.policyList = new ArrayList<>();
     }
 
+    /** Ține ambele capete ale relației sincronizate (în memorie). */
     public void addPolicy(Policy policy) {
         policyList.add(policy);
         policy.setCreatedBy(this);
     }
 
-    public void removePolicy(Policy policy) {
-        policyList.remove(policy);
-        policy.setCreatedBy(null);
-    }
     public List<Policy> getPolicyList() {
         return policyList;
-    }
-
-    public void setPolicyList(List<Policy> policyList) {
-        this.policyList = policyList;
     }
 
     public Integer getId() {
@@ -101,27 +90,23 @@ public class Person {
         this.nationality = nationality;
     }
 
+    // equals pe id: două entități noi (id null) nu sunt egale; instanceof acceptă proxy-urile Hibernate.
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Person person = (Person) o;
-        return Objects.equals(id, person.id) && Objects.equals(name, person.name) && Objects.equals(age, person.age) && Objects.equals(nationality, person.nationality) && Objects.equals(policyList, person.policyList);
+        if (!(o instanceof Person other)) return false;
+        return id != null && id.equals(other.getId());
     }
 
+    // constant: nu se schimbă când persist() generează id-ul, deci entitatea rămâne găsibilă în HashSet
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, age, nationality, policyList);
+        return Person.class.hashCode();
     }
 
+    // fără relații: fără recursivitate și fără lazy loading ascuns în loguri
     @Override
     public String toString() {
-        return "Person{" +
-                "id=" + id +
-                ", name='" + name + '\'' +
-                ", age=" + age +
-                ", nationality='" + nationality + '\'' +
-                ", policyList=" + policyList +
-                '}';
+        return "Person{id=" + id + ", name='" + name + "', age=" + age + ", nationality='" + nationality + "'}";
     }
 }

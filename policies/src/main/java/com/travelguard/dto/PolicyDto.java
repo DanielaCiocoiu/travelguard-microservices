@@ -1,15 +1,12 @@
 package com.travelguard.dto;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.travelguard.model.BenefitAndLimit;
 import com.travelguard.model.Person;
 import com.travelguard.model.Type;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 
 public class PolicyDto {
@@ -24,20 +21,16 @@ public class PolicyDto {
     private LocalDateTime issueDate;
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDateTime lastDayCoveragePeriod;
-    @JsonSerialize
-    @JsonIgnore
-    private List<Person> personList;
-
     @JsonProperty("This policy was created for person with: ")
     private Person createdBy;
-    @JsonIgnore
-    private  Integer personId;
+    // Clientul trimite id-ul unei persoane existente; polița nu mai creează persoane prin cascade.
+    private Integer personId;
 
     public PolicyDto() {
     }
 
     public PolicyDto(Integer policyId, int eligibility, boolean validity, Type type,
-                     BenefitAndLimit benefitAndLimit, double price, LocalDateTime issueDate, LocalDateTime lastDayCoveragePeriod, List<Person> personList, Person createdBy, Integer personId) {
+                     BenefitAndLimit benefitAndLimit, double price, LocalDateTime issueDate, LocalDateTime lastDayCoveragePeriod, Person createdBy, Integer personId) {
 
         this.policyId = policyId;
         this.eligibility = eligibility;
@@ -47,12 +40,11 @@ public class PolicyDto {
         this.price = price;
         this.issueDate = issueDate;
         this.lastDayCoveragePeriod = lastDayCoveragePeriod;
-        this.personList = personList;
         this.createdBy = createdBy;
         this.personId = personId;
     }
 
-    public PolicyDto(int eligibility, boolean validity, Type type, BenefitAndLimit benefitAndLimit, double price, LocalDateTime issueDate, LocalDateTime lastDayCoveragePeriod, List<Person> personList, Person createdBy, Integer personId) {
+    public PolicyDto(int eligibility, boolean validity, Type type, BenefitAndLimit benefitAndLimit, double price, LocalDateTime issueDate, LocalDateTime lastDayCoveragePeriod, Person createdBy, Integer personId) {
         this.eligibility = eligibility;
         this.validity = validity;
         this.type = type;
@@ -60,7 +52,6 @@ public class PolicyDto {
         this.price = price;
         this.issueDate = issueDate;
         this.lastDayCoveragePeriod = lastDayCoveragePeriod;
-        this.personList = personList;
         this.createdBy = createdBy;
         this.personId = personId;
     }
@@ -127,14 +118,6 @@ public class PolicyDto {
 
     public void setLastDayCoveragePeriod(LocalDateTime lastDayCoveragePeriod) {
         this.lastDayCoveragePeriod = lastDayCoveragePeriod;
-    }
-
-    public List<Person> getPersonList() {
-        return personList;
-    }
-
-    public void setPersonList(List<Person> personList) {
-        this.personList = personList;
     }
 
     public Person getCreatedBy() {

@@ -3,6 +3,7 @@ package com.travelguard.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.travelguard.controller.Setup;
 import com.travelguard.dto.PolicyDto;
+import com.travelguard.error.person.PersonNotFoundException;
 import com.travelguard.mappers.PolicyMapper;
 import com.travelguard.model.BenefitAndLimit;
 import com.travelguard.model.Person;
@@ -33,6 +34,7 @@ import java.util.Optional;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 
@@ -61,11 +63,11 @@ public class PolicyServiceTests {
         person = Setup.personBuilder("Maria", 22, "spanish", List.of());
         person1 = Setup.personBuilder("Irina", 50, "american", List.of());
         person2 = Setup.personBuilder("Iona", 22, "romanian", List.of());
-        policy = Setup.policyBuilder(1, true, Type.MISSIONARY_INSURANCE, BenefitAndLimit.LAISURE_ACTIVITIES, 150.0, LocalDateTime.of(2022, 1, 1, 0, 0), LocalDateTime.of(2022, 12, 31, 0, 0), List.of(person));
-        policy1 = Setup.policyBuilder(2, true, Type.GROUP_TRAVEL_INSURANCE, BenefitAndLimit.SPORTS, 160.00, LocalDateTime.of(2022, 12, 31, 0, 0), LocalDateTime.of(2022, 1, 1, 0, 0), List.of(person1));
-        policy2 = Setup.policyBuilder(3, true, Type.BUSINESS_TRAVEL_INSURANCE, BenefitAndLimit.HAZARDOUS_WORK, 170.00, LocalDateTime.of(2022, 12, 31, 0, 0), LocalDateTime.of(2022, 1, 1, 0, 0), List.of(person2));
+        policy = Setup.policyBuilder(1, true, Type.MISSIONARY_INSURANCE, BenefitAndLimit.LAISURE_ACTIVITIES, 150.0, LocalDateTime.of(2022, 1, 1, 0, 0), LocalDateTime.of(2022, 12, 31, 0, 0));
+        policy1 = Setup.policyBuilder(2, true, Type.GROUP_TRAVEL_INSURANCE, BenefitAndLimit.SPORTS, 160.00, LocalDateTime.of(2022, 12, 31, 0, 0), LocalDateTime.of(2022, 1, 1, 0, 0));
+        policy2 = Setup.policyBuilder(3, true, Type.BUSINESS_TRAVEL_INSURANCE, BenefitAndLimit.HAZARDOUS_WORK, 170.00, LocalDateTime.of(2022, 12, 31, 0, 0), LocalDateTime.of(2022, 1, 1, 0, 0));
 
-        policyDto = new PolicyDto(1, true, Type.MISSIONARY_INSURANCE, BenefitAndLimit.LAISURE_ACTIVITIES, 150.0, LocalDateTime.of(2022, 1, 1, 0, 0), LocalDateTime.of(2022, 12, 31, 0, 0), List.of(person1), Person.builder().build(), 1);
+        policyDto = new PolicyDto(1, true, Type.MISSIONARY_INSURANCE, BenefitAndLimit.LAISURE_ACTIVITIES, 150.0, LocalDateTime.of(2022, 1, 1, 0, 0), LocalDateTime.of(2022, 12, 31, 0, 0), Person.builder().build(), 1);
     }
 
     @BeforeEach
@@ -104,6 +106,7 @@ public class PolicyServiceTests {
     @Test
     public void whenSavePolicy_shouldReturnPolicy() {
         Policy policy = policy1;
+        when(personServiceIml.findById(1)).thenReturn(person); // proprietarul din fixture are id 1
         when(policyRepository.save(ArgumentMatchers.any(Policy.class))).thenReturn(policy);
         Policy created = policyServiceIml.save(policy);
         assertThat(created.getId()).isSameAs(policy.getId());
@@ -124,8 +127,18 @@ public class PolicyServiceTests {
         var policy = policy1;
         policy.setId(2);
         lenient().when(policyRepository.findById(policy.getId())).thenReturn(Optional.of(policy));
+        when(personServiceIml.findById(1)).thenReturn(person);
         policyServiceIml.save(policy);
         verify(policyRepository).save(policy);
+    }
+
+    @Test
+    public void whenSavePolicyWithoutPerson_shouldThrowAndNotSave() {
+        Policy policy = policy1.toBuilder().createdBy(null).build();
+
+        // fără cascade, o poliță fără proprietar ar pica la flush cu FK violation (500); aici e 404 clar
+        assertThrows(PersonNotFoundException.class, () -> policyServiceIml.save(policy));
+        verify(policyRepository, never()).save(any());
     }
 
     @Test
@@ -155,9 +168,9 @@ public class PolicyServiceTests {
         person = new Person(1, "Maria", 22, "romanian", List.of());
         policy = new Policy(1, true, Type.MISSIONARY_INSURANCE, BenefitAndLimit.LAISURE_ACTIVITIES, 150.0,
                 LocalDateTime.of(2022, 1, 1, 0, 0), LocalDateTime.of(2022, 12, 31, 0, 0),
-                List.of(person), person);
+                person);
         policyDto = new PolicyDto(1, 1, true, Type.MISSIONARY_INSURANCE, BenefitAndLimit.LAISURE_ACTIVITIES, 150.0,
-                LocalDateTime.of(2022, 1, 1, 0, 0), LocalDateTime.of(2022, 12, 31, 0, 0), List.of(person1), Person.builder().build(), 1);
+                LocalDateTime.of(2022, 1, 1, 0, 0), LocalDateTime.of(2022, 12, 31, 0, 0), Person.builder().build(), 1);
 
         LocalDate firstDate = LocalDate.of(2022, 1, 1);
         LocalDate lastDate = LocalDate.of(2022, 12, 31);

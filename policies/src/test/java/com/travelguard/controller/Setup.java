@@ -21,7 +21,7 @@ public class Setup {
     }
 
     public static Policy policyBuilder(int eligibility, boolean validity, Type type, BenefitAndLimit benefitAndLimit,
-                                       double price, LocalDateTime localDateTime, LocalDateTime localDateTime1, List<Person> person ) {
+                                       double price, LocalDateTime localDateTime, LocalDateTime localDateTime1) {
 
         return Policy.builder()
                 .id(0)
@@ -32,8 +32,7 @@ public class Setup {
                 .price(price)
                 .issueDate(localDateTime)
                 .lastDayCoveragePeriod(localDateTime1)
-                .personList(person)
-                .createdBy(Person.builder().build())
+                .createdBy(Person.builder().id(1).build()) // proprietar existent: save() îl caută după id
                 .build();
     }
 }

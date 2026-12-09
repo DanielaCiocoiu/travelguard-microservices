@@ -48,7 +48,7 @@ public class PersonServiceTests {
     @BeforeAll
     static void initBeforeAll() {
         policyOb = Setup.policyBuilder(1, true, Type.MISSIONARY_INSURANCE, BenefitAndLimit.LAISURE_ACTIVITIES, 150.0,
-                LocalDateTime.of(2022, 1, 1, 0, 0), LocalDateTime.of(2022, 12, 31, 0, 0), List.of());
+                LocalDateTime.of(2022, 1, 1, 0, 0), LocalDateTime.of(2022, 12, 31, 0, 0));
         person = Setup.personBuilder("Maria", 22, "romanian", List.of(policyOb));
         person1 = Setup.personBuilder("Irina", 50, "american", List.of(policyOb));
         person2 = Setup.personBuilder("Iona", 22, "romanian", List.of(policyOb));

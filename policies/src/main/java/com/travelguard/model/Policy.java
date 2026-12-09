@@ -1,17 +1,12 @@
 package com.travelguard.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.Builder;
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Objects;
 
 @Entity
 @Builder(toBuilder = true)
@@ -49,21 +44,14 @@ public class Policy {
     @NotNull
     private LocalDateTime lastDayCoveragePeriod;
 
-    @OneToMany(cascade = CascadeType.ALL, fetch=FetchType.EAGER, orphanRemoval=true)
-    @JoinColumn(name = "id", insertable = false, updatable = false)
-    @OnDelete(action = OnDeleteAction.CASCADE)
+    // Partea care deține FK-ul policies.person_id. Fără cascade: ștergerea unei polițe
+    // nu are voie să atingă clientul. optional = false se potrivește cu NOT NULL din V3.
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "person_id", nullable = false)
     @JsonIgnore
-    @JsonProperty("Person list: ")
-    private List<Person> personList;
-
-    @ManyToOne(cascade = CascadeType.ALL, fetch=FetchType.EAGER)
-    @JoinColumn(name="person_id", nullable=false)
-    @OnDelete(action = OnDeleteAction.CASCADE)
-    @JsonIgnore
-    @JsonProperty("This policy was created for person with:  ")
     private Person createdBy;
 
-    public Policy(int eligibility, boolean validity, Type type, BenefitAndLimit benefitAndLimit, double price, LocalDateTime issueDate, LocalDateTime lastDayCoveragePeriod, List<Person> personList, Person createdBy) {
+    public Policy(int eligibility, boolean validity, Type type, BenefitAndLimit benefitAndLimit, double price, LocalDateTime issueDate, LocalDateTime lastDayCoveragePeriod, Person createdBy) {
         this.eligibility = eligibility;
         this.validity = validity;
         this.type = type;
@@ -71,11 +59,10 @@ public class Policy {
         this.price = price;
         this.issueDate = issueDate;
         this.lastDayCoveragePeriod = lastDayCoveragePeriod;
-        this.personList = personList;
         this.createdBy = createdBy;
     }
 
-    public Policy(Integer id, int eligibility, boolean validity, Type type, BenefitAndLimit benefitAndLimit, double price, LocalDateTime issueDate, LocalDateTime lastDayCoveragePeriod, List<Person> personList, Person createdBy) {
+    public Policy(Integer id, int eligibility, boolean validity, Type type, BenefitAndLimit benefitAndLimit, double price, LocalDateTime issueDate, LocalDateTime lastDayCoveragePeriod, Person createdBy) {
         this.id = id;
         this.eligibility = eligibility;
         this.validity = validity;
@@ -84,7 +71,6 @@ public class Policy {
         this.price = price;
         this.issueDate = issueDate;
         this.lastDayCoveragePeriod = lastDayCoveragePeriod;
-        this.personList = personList;
         this.createdBy = createdBy;
     }
     public Person getCreatedBy() {
@@ -162,40 +148,25 @@ public class Policy {
         this.lastDayCoveragePeriod = lastDayCoveragePeriod;
     }
 
-    public List<Person> getPersonList() {
-        return personList;
-    }
-
-    public void setPersonList(List<Person> personList) {
-        this.personList = personList;
-    }
-
+    // equals pe id: două entități noi (id null) nu sunt egale; instanceof acceptă proxy-urile Hibernate.
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Policy policy = (Policy) o;
-        return eligibility == policy.eligibility && validity == policy.validity && Double.compare(policy.price, price) == 0 && Objects.equals(id, policy.id) && type == policy.type && benefitAndLimit == policy.benefitAndLimit && Objects.equals(issueDate, policy.issueDate) && Objects.equals(lastDayCoveragePeriod, policy.lastDayCoveragePeriod) && Objects.equals(personList, policy.personList) && Objects.equals(createdBy, policy.createdBy);
+        if (!(o instanceof Policy other)) return false;
+        return id != null && id.equals(other.getId());
     }
 
+    // constant: nu se schimbă când persist() generează id-ul
     @Override
     public int hashCode() {
-        return Objects.hash(id, eligibility, validity, type, benefitAndLimit, price, issueDate, lastDayCoveragePeriod, personList, createdBy);
+        return Policy.class.hashCode();
     }
 
+    // fără relații: fără recursivitate și fără lazy loading ascuns în loguri
     @Override
     public String toString() {
-        return "Policy{" +
-                "id=" + id +
-                ", eligibility=" + eligibility +
-                ", validity=" + validity +
-                ", type=" + type +
-                ", benefitAndLimit=" + benefitAndLimit +
-                ", price=" + price +
-                ", issueDate=" + issueDate +
-                ", lastDayCoveragePeriod=" + lastDayCoveragePeriod +
-                ", personList=" + personList +
-                ", createdBy=" + createdBy +
-                '}';
+        return "Policy{id=" + id + ", type=" + type + ", benefitAndLimit=" + benefitAndLimit
+                + ", price=" + price + ", validity=" + validity + ", issueDate=" + issueDate
+                + ", lastDayCoveragePeriod=" + lastDayCoveragePeriod + '}';
     }
 }

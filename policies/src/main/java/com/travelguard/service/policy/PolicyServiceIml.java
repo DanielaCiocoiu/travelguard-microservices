@@ -1,6 +1,7 @@
 package com.travelguard.service.policy;
 
 import com.travelguard.dto.PolicyDto;
+import com.travelguard.error.person.PersonNotFoundException;
 import com.travelguard.error.policy.PolicyNotFoundException;
 import com.travelguard.mappers.PolicyMapper;
 import com.travelguard.model.Person;
@@ -46,12 +47,14 @@ public class PolicyServiceIml implements PolicyService {
 
     @Override
     public Policy save(Policy policy) {
-        Person person1 = policy.getCreatedBy();
-        policy.setCreatedBy(person1);
-        List<Person> personList = policy.getPersonList();
-        policy.setPersonList(personList);
-        policyRepository.save(policy);
-        return policy;
+        // Fără cascade pe createdBy: polița trebuie să trimită la o persoană existentă.
+        // findById dă 404 (PersonNotFoundException) în loc de un FK violation (500) la flush.
+        Integer personId = policy.getCreatedBy() == null ? null : policy.getCreatedBy().getId();
+        if (personId == null) {
+            throw new PersonNotFoundException("A policy must reference an existing person (personId is missing)");
+        }
+        policy.setCreatedBy(personServiceIml.findById(personId));
+        return policyRepository.save(policy);
     }
 
     @Override
