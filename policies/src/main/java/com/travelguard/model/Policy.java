@@ -46,7 +46,9 @@ public class Policy {
 
     // Partea care deține FK-ul policies.person_id. Fără cascade: ștergerea unei polițe
     // nu are voie să atingă clientul. optional = false se potrivește cu NOT NULL din V3.
-    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    // LAZY: @ManyToOne e EAGER implicit în JPA, iar findAll() făcea 1 + 11 query-uri (unul per proprietar).
+    // Cine are nevoie de proprietar îl cere explicit (@EntityGraph / JOIN FETCH); id-ul vine din proxy fără query.
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "person_id", nullable = false)
     @JsonIgnore
     private Person createdBy;

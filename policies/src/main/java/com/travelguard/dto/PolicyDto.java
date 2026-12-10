@@ -1,8 +1,6 @@
 package com.travelguard.dto;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.travelguard.model.BenefitAndLimit;
-import com.travelguard.model.Person;
 import com.travelguard.model.Type;
 import org.springframework.format.annotation.DateTimeFormat;
 
@@ -21,16 +19,15 @@ public class PolicyDto {
     private LocalDateTime issueDate;
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDateTime lastDayCoveragePeriod;
-    @JsonProperty("This policy was created for person with: ")
-    private Person createdBy;
-    // Clientul trimite id-ul unei persoane existente; polița nu mai creează persoane prin cascade.
+    // Proprietarul se transmite doar prin id: polița nu mai creează persoane prin cascade,
+    // iar DTO-ul nu mai conține entitatea Person (cu LAZY ar fi un proxy neinițializat la serializare).
     private Integer personId;
 
     public PolicyDto() {
     }
 
     public PolicyDto(Integer policyId, int eligibility, boolean validity, Type type,
-                     BenefitAndLimit benefitAndLimit, double price, LocalDateTime issueDate, LocalDateTime lastDayCoveragePeriod, Person createdBy, Integer personId) {
+                     BenefitAndLimit benefitAndLimit, double price, LocalDateTime issueDate, LocalDateTime lastDayCoveragePeriod, Integer personId) {
 
         this.policyId = policyId;
         this.eligibility = eligibility;
@@ -40,11 +37,10 @@ public class PolicyDto {
         this.price = price;
         this.issueDate = issueDate;
         this.lastDayCoveragePeriod = lastDayCoveragePeriod;
-        this.createdBy = createdBy;
         this.personId = personId;
     }
 
-    public PolicyDto(int eligibility, boolean validity, Type type, BenefitAndLimit benefitAndLimit, double price, LocalDateTime issueDate, LocalDateTime lastDayCoveragePeriod, Person createdBy, Integer personId) {
+    public PolicyDto(int eligibility, boolean validity, Type type, BenefitAndLimit benefitAndLimit, double price, LocalDateTime issueDate, LocalDateTime lastDayCoveragePeriod, Integer personId) {
         this.eligibility = eligibility;
         this.validity = validity;
         this.type = type;
@@ -52,7 +48,6 @@ public class PolicyDto {
         this.price = price;
         this.issueDate = issueDate;
         this.lastDayCoveragePeriod = lastDayCoveragePeriod;
-        this.createdBy = createdBy;
         this.personId = personId;
     }
 
@@ -118,14 +113,6 @@ public class PolicyDto {
 
     public void setLastDayCoveragePeriod(LocalDateTime lastDayCoveragePeriod) {
         this.lastDayCoveragePeriod = lastDayCoveragePeriod;
-    }
-
-    public Person getCreatedBy() {
-        return createdBy;
-    }
-
-    public void setCreatedBy(Person createdBy) {
-        this.createdBy = createdBy;
     }
 
     public Integer getPersonId() {

@@ -1,5 +1,6 @@
 package com.travelguard.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Builder;
@@ -32,7 +33,12 @@ public class Person {
     // Partea inversă a relației: FK-ul (policies.person_id) e deținut de Policy.createdBy.
     // Fără cascade și fără orphanRemoval: polițele sunt înregistrări de business (audit),
     // nu se șterg niciodată ca efect secundar. Ștergerea unei persoane cu polițe e blocată de FK.
-    @OneToMany(mappedBy = "createdBy", fetch = FetchType.EAGER)
+    // LAZY (implicit pentru @OneToMany): findAll() făcea 1 + 21 query-uri. PersonRepository le aduce
+    // cu @EntityGraph acolo unde PersonDto chiar le afișează.
+    // @JsonIgnore: endpoint-urile care întorc direct entitatea nu ating colecția în afara tranzacției
+    // (open-in-view=false), deci nici LazyInitializationException.
+    @OneToMany(mappedBy = "createdBy")
+    @JsonIgnore
     private List<Policy> policyList;
 
     public Person(Integer id, String name, Integer age, String nationality, List<Policy> policyList) {
