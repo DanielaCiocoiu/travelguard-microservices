@@ -79,6 +79,7 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests(auth -> auth
 
                         .requestMatchers("/auth/signin", "/auth/signup", "/auth/test/**").permitAll()
+                        .requestMatchers("/error").permitAll()   // otherwise every exception is masked as 401
                         .anyRequest().authenticated()   // unmatched requests are denied by default in Spring Security 6
                 );
 
