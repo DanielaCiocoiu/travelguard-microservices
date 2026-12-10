@@ -3,6 +3,11 @@ package com.travelguard.dto;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.travelguard.model.Policy;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
@@ -10,7 +15,14 @@ import java.util.List;
 public class PersonDto {
 
     private Integer id;
+    // Validarea stă pe DTO (contractul API-ului), ca @Valid din controller să dea 400 înainte de service.
+    // Aceleași limite rămân pe entitate, ca plasă de siguranță la persist.
+    @NotBlank(message = "Name is required")
+    @Size(max = 60, message = "Name should have a maximum length of 60 characters")
     private String name;
+    @NotNull(message = "Age is required")
+    @Min(value = 18, message = "Age must be greater than or equal to 18")
+    @Max(value = 60, message = "Age must be less than or equal to 60")
     private Integer age;
     private String nationality;
     @JsonSerialize

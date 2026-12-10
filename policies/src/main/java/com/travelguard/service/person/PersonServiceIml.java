@@ -1,7 +1,7 @@
 package com.travelguard.service.person;
 
 import com.travelguard.error.person.PersonNotFoundException;
-import com.travelguard.error.person.PersonWrongAgeException;
+import com.travelguard.error.person.PersonHasPoliciesException;
 import com.travelguard.model.Person;
 import com.travelguard.repository.PersonRepository;
 import org.springframework.data.domain.Pageable;
@@ -9,7 +9,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
+
 @Service
 public class PersonServiceIml implements PersonService {
 
@@ -47,20 +47,24 @@ public class PersonServiceIml implements PersonService {
 
     @Override
     public Person save(Person person) {
-        personRepository.save(person);
-        if (person.getAge() < 0) {
-            throw new PersonWrongAgeException("Wrong age for person: " + person.getId());
-        }
-        return person;
+        // Vârsta (18-60) se validează pe PersonDto (@Valid -> 400) și, ca plasă de siguranță,
+        // pe entitate la persist (ConstraintViolationException -> 400 în ApiExceptionHandler).
+        // Înainte: save() rula ÎNAINTE de verificarea vârstei, iar verificarea (< 0) era cod mort.
+        return personRepository.save(person);
     }
 
     @Override
     public Boolean deleteById(Integer theId) {
-        Optional<Person> optionalPerson = personRepository.findById(theId);
-        if (optionalPerson.isPresent()) {
-            personRepository.delete(optionalPerson.get());
-            return true;
+        Person person = personRepository.findById(theId)
+                .orElseThrow(() -> new PersonNotFoundException("Did not find person with Id: " + theId));
+        // findById încarcă policyList prin @EntityGraph, deci verificarea nu adaugă o interogare.
+        // Polițele sunt înregistrări reglementate: ștergerea e refuzată (409), nu propagată.
+        // FK-ul din V3 rămâne plasa de siguranță pentru o poliță creată între verificare și delete.
+        int policyCount = person.getPolicyList().size();
+        if (policyCount > 0) {
+            throw new PersonHasPoliciesException(theId, policyCount);
         }
-         throw new PersonNotFoundException("Did not find person with Id: " + theId);
+        personRepository.delete(person);
+        return true;
     }
 }

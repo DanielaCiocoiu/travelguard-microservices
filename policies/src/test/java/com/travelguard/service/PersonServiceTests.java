@@ -1,6 +1,7 @@
 package com.travelguard.service;
 
 import com.travelguard.controller.Setup;
+import com.travelguard.error.person.PersonHasPoliciesException;
 import com.travelguard.model.BenefitAndLimit;
 import com.travelguard.model.Person;
 import com.travelguard.model.Policy;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.BDDMockito.given;
@@ -85,12 +87,24 @@ public class PersonServiceTests {
     }
 
     @Test
-    public void whenGivenId_shouldDeletePerson_ifFound() {
-        var person = person2;
+    public void whenGivenId_shouldDeletePerson_ifFoundWithoutPolicies() {
+        var person = Setup.personBuilder("Iona", 22, "romanian", List.of());
         person.setId(2);
-        lenient().when(personRepository.findById(person.getId())).thenReturn(Optional.of(person));
-        personServiceIml.deleteById(person.getId());
-        verify(personRepository).findById(person.getId());
+        when(personRepository.findById(2)).thenReturn(Optional.of(person));
+        personServiceIml.deleteById(2);
+        verify(personRepository).delete(person);
+    }
+
+    @Test
+    public void whenPersonHasPolicies_deleteIsRejected_andNothingIsDeleted() {
+        var person = Setup.personBuilder("Iona", 22, "romanian", List.of(policyOb));
+        person.setId(3);
+        when(personRepository.findById(3)).thenReturn(Optional.of(person));
+
+        assertThatThrownBy(() -> personServiceIml.deleteById(3))
+                .isInstanceOf(PersonHasPoliciesException.class)
+                .hasMessageContaining("1 policies");
+        verify(personRepository, never()).delete(any(Person.class));
     }
 
     @Test
