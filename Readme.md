@@ -292,11 +292,10 @@ Content-Type: application/json
 
 ```json
 {
-  "username": "Irina",
-  "email": "Irina@gmail.com",
-  "password": "Ma@@word123&*",
-  "confirmPassword": "Ma@@word123&*",
-  "role": ["admin"]
+  "username": "jane.doe",
+  "email": "jane.doe@example.com",
+  "password": "Example#Pass1",
+  "confirmPassword": "Example#Pass1"
 }
 ```
 
@@ -309,8 +308,8 @@ Content-Type: application/json
 
 ```json
 {
-  "username": "Irina",
-  "password": "Ma@@word123&*"
+  "username": "jane.doe",
+  "password": "Example#Pass1"
 }
 ```
 
@@ -319,12 +318,12 @@ Content-Type: application/json
 ```json
 {
   "id": "65532ff56d3b647f09d4a131",
-  "username": "Irina",
-  "email": "Irina@gmail.com",
+  "username": "jane.doe",
+  "email": "jane.doe@example.com",
   "roles": [
-    "ROLE_ADMIN"
+    "ROLE_USER"
   ],
-  "accessToken": "eyJhbGciOiJIUzI1NiJ9.eyJpc0FkbWluIjp0cnVlLCJzdWIiOiJJcmluYSIsImlhdCI6MTY5OTk1MzUwMCwiZXhwIjoxNjk5OTU1MzAwfQ.QdSD97piiyTBTJDp1hxKhT7TcZ0k2vpiOf58byz8T7Y",
+  "accessToken": "<jwt>",
   "tokenType": "Bearer"
 }
 ```

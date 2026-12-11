@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1000" width="1400" height="1000" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <title>TravelGuard – architecture: current state and roadmap</title>
+  <style>
+    .box { fill: #ffffff; stroke: #334155; stroke-width: 1.5; }
+    .planned { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 7 5; }
+    .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; }
+    .h { font-size: 15px; font-weight: 700; fill: #0f172a; }
+    .hp { font-size: 15px; font-weight: 700; fill: #64748b; }
+    .t { font-size: 12.5px; fill: #334155; }
+    .p { font-size: 12.5px; fill: #64748b; font-style: italic; }
+    .warn { font-size: 12.5px; fill: #b91c1c; }
+    .tag { font-size: 11px; fill: #64748b; font-style: italic; }
+    .title { font-size: 24px; font-weight: 700; fill: #0f172a; }
+    .sub { font-size: 13.5px; fill: #475569; }
+    .lbl { font-size: 11.5px; fill: #475569; }
+    .arrow { stroke: #334155; stroke-width: 1.6; fill: none; marker-end: url(#a); }
+    .arrowp { stroke: #94a3b8; stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; marker-end: url(#ap); }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="1000" fill="#ffffff"/>
+
+  <!-- Titlu + legendă -->
+  <text x="45" y="48" class="title">TravelGuard — Travel Insurance Microservices</text>
+  <text x="45" y="72" class="sub">Java 17 · Spring Boot 3.0 · Spring Cloud 2022 — current state and roadmap (Dec 2026)</text>
+
+  <rect x="1085" y="22" width="270" height="62" rx="8" class="panel"/>
+  <rect x="1100" y="34" width="28" height="16" rx="3" class="box"/>
+  <text x="1138" y="47" class="t">Implemented</text>
+  <rect x="1230" y="34" width="28" height="16" rx="3" class="planned"/>
+  <text x="1268" y="47" class="t">Planned</text>
+  <text x="1100" y="72" class="warn">⚠ Known technical debt</text>
+
+  <!-- Clienți -->
+  <rect x="250" y="100" width="360" height="70" rx="10" class="planned"/>
+  <text x="266" y="124" class="hp">Web frontend</text><text x="372" y="124" class="tag">planned</text>
+  <text x="266" y="144" class="p">Angular or React SPA</text>
+  <text x="266" y="161" class="p">login → stores JWT · policies &amp; persons UI</text>
+
+  <rect x="690" y="100" width="320" height="70" rx="10" class="box"/>
+  <text x="706" y="124" class="h">API clients</text>
+  <text x="706" y="144" class="t">Swagger UI (springdoc) · Postman · curl</text>
+  <text x="706" y="161" class="t">Authorization: Bearer &lt;JWT&gt;</text>
+
+  <line x1="430" y1="170" x2="430" y2="228" class="arrowp"/>
+  <line x1="850" y1="170" x2="850" y2="228" class="arrow"/>
+  <text x="640" y="205" class="lbl" text-anchor="middle">HTTPS · Bearer JWT</text>
+
+  <!-- Gateway -->
+  <rect x="100" y="230" width="960" height="100" rx="10" class="box"/>
+  <text x="118" y="256" class="h">API Gateway · :8080</text>
+  <text x="118" y="278" class="t">Spring Cloud Gateway (WebFlux) · OAuth2 Resource Server: validates the JWT before routing (401 / 403) · Actuator /health</text>
+  <text x="118" y="297" class="t">Routes: /auth/** → AUTH  ·  /restTemplate/** → REST  ·  /api/** → POLICIES  ·  /apiEmail/** → EMAIL  ·  lb:// resolved through Eureka</text>
+  <text x="118" y="316" class="p">planned: Resilience4j circuit breaker (dependency present, not wired) · rate limiting · CORS for the SPA</text>
+
+  <!-- Eureka -->
+  <rect x="1110" y="230" width="245" height="100" rx="10" class="box"/>
+  <text x="1126" y="256" class="h">Eureka · :8761</text>
+  <text x="1126" y="278" class="t">service discovery</text>
+  <text x="1126" y="297" class="t">every service registers</text>
+  <text x="1126" y="316" class="t">gateway resolves lb:// names</text>
+  <line x1="1060" y1="280" x2="1108" y2="280" class="arrow"/>
+
+  <!-- Gateway → servicii -->
+  <line x1="170" y1="330" x2="170" y2="408" class="arrow"/>
+  <line x1="440" y1="330" x2="440" y2="408" class="arrow"/>
+  <line x1="730" y1="330" x2="730" y2="408" class="arrow"/>
+  <line x1="1040" y1="330" x2="1228" y2="408" class="arrow"/>
+
+  <!-- auth -->
+  <rect x="45" y="410" width="250" height="172" rx="10" class="box"/>
+  <text x="61" y="436" class="h">auth · :9898</text>
+  <text x="61" y="458" class="t">Spring Security · MongoDB</text>
+  <text x="61" y="477" class="t">signin / signup → issues JWT</text>
+  <text x="61" y="496" class="t">HS256, claim "roles"</text>
+  <text x="61" y="515" class="t">USER / MODERATOR / ADMIN</text>
+  <text x="61" y="534" class="t">admin endpoint: change roles</text>
+  <text x="61" y="553" class="t">first admin seeded from env vars</text>
+  <text x="61" y="572" class="warn">⚠ HS256 secret shared by 3 services</text>
+
+  <!-- rest -->
+  <rect x="325" y="410" width="230" height="172" rx="10" class="box"/>
+  <text x="341" y="436" class="h">rest · :8081</text>
+  <text x="341" y="458" class="t">RestTemplate client</text>
+  <text x="341" y="477" class="t">calls policies through Eureka</text>
+  <text x="341" y="496" class="t">service-to-service demo</text>
+  <text x="341" y="534" class="p">planned: RestClient or</text>
+  <text x="341" y="553" class="p">OpenFeign + timeouts / retry</text>
+  <line x1="555" y1="496" x2="583" y2="496" class="arrow"/>
+
+  <!-- policies -->
+  <rect x="585" y="410" width="290" height="172" rx="10" class="box"/>
+  <text x="601" y="436" class="h">policies · :8082</text>
+  <text x="601" y="458" class="t">Spring Web · Data JPA (Hibernate 6)</text>
+  <text x="601" y="477" class="t">OAuth2 Resource Server · @PreAuthorize</text>
+  <text x="601" y="496" class="t">MapStruct DTOs · Bean Validation</text>
+  <text x="601" y="515" class="t">LAZY + @EntityGraph (no N+1)</text>
+  <text x="601" y="534" class="t">Excel export (Apache POI)</text>
+  <text x="601" y="553" class="t">OpenAPI / Swagger UI (springdoc)</text>
+  <text x="601" y="572" class="p">planned: ProblemDetail errors, BigDecimal</text>
+
+  <!-- event bus (planned) -->
+  <rect x="905" y="410" width="170" height="172" rx="10" class="planned"/>
+  <text x="921" y="436" class="hp">Event bus</text>
+  <text x="921" y="453" class="tag">planned</text>
+  <text x="921" y="477" class="p">Kafka or RabbitMQ</text>
+  <text x="921" y="496" class="p">PolicyCreated,</text>
+  <text x="921" y="515" class="p">ReportRequested</text>
+  <text x="921" y="534" class="p">outbox in policies</text>
+  <text x="921" y="553" class="p">idempotent consumer</text>
+  <text x="921" y="572" class="p">replaces policies.jar</text>
+  <line x1="875" y1="496" x2="903" y2="496" class="arrowp"/>
+  <line x1="1075" y1="496" x2="1103" y2="496" class="arrowp"/>
+
+  <!-- email -->
+  <rect x="1105" y="410" width="250" height="172" rx="10" class="box"/>
+  <text x="1121" y="436" class="h">email · :8083</text>
+  <text x="1121" y="458" class="t">Spring Mail · SMTP from MAIL_*</text>
+  <text x="1121" y="477" class="t">POST /apiEmail/contact</text>
+  <text x="1121" y="496" class="t">POST /apiEmail/policy-report</text>
+  <text x="1121" y="515" class="t">(Excel report as attachment)</text>
+  <text x="1121" y="534" class="t">From = service, Reply-To = user</text>
+  <text x="1121" y="562" class="warn">⚠ calls policies in-process</text>
+  <text x="1121" y="577" class="warn">   via policies.jar</text>
+
+  <!-- Date -->
+  <line x1="170" y1="582" x2="170" y2="648" class="arrow"/>
+  <rect x="70" y="650" width="200" height="80" rx="10" class="box"/>
+  <text x="86" y="676" class="h">MongoDB</text>
+  <text x="86" y="698" class="t">users, roles</text>
+  <text x="86" y="717" class="t">Testcontainers in tests</text>
+
+  <line x1="730" y1="582" x2="730" y2="648" class="arrow"/>
+  <rect x="600" y="650" width="260" height="80" rx="10" class="box"/>
+  <text x="616" y="676" class="h">H2 (in-memory) + Flyway</text>
+  <text x="616" y="698" class="t">persons, policies · FK (V1–V3)</text>
+  <text x="616" y="717" class="t">ddl-auto=validate</text>
+
+  <rect x="330" y="650" width="230" height="80" rx="10" class="planned"/>
+  <text x="346" y="676" class="hp">PostgreSQL</text><text x="438" y="676" class="tag">planned</text>
+  <text x="346" y="698" class="p">same Flyway migrations</text>
+  <text x="346" y="717" class="p">Testcontainers in tests</text>
+  <line x1="600" y1="690" x2="562" y2="690" class="arrowp"/>
+
+  <line x1="1230" y1="582" x2="1230" y2="648" class="arrow"/>
+  <rect x="1130" y="650" width="200" height="80" rx="10" class="box"/>
+  <text x="1146" y="676" class="h">SMTP server</text>
+  <text x="1146" y="698" class="t">Mailpit locally (:1025)</text>
+  <text x="1146" y="717" class="t">no credentials in code</text>
+
+  <!-- Panouri transversale -->
+  <rect x="45" y="770" width="425" height="205" rx="10" class="panel"/>
+  <text x="63" y="796" class="hp">Observability</text><text x="174" y="796" class="tag">planned</text>
+  <text x="63" y="822" class="p">Spring Boot Actuator in every service (gateway today)</text>
+  <text x="63" y="844" class="p">Micrometer → Prometheus → Grafana dashboards</text>
+  <text x="63" y="866" class="p">Micrometer Tracing + OpenTelemetry → Tempo / Zipkin</text>
+  <text x="63" y="888" class="p">JSON logs with traceId → Loki or ELK</text>
+  <text x="63" y="910" class="p">Alerts: error rate, p95 latency, open circuit</text>
+  <text x="63" y="932" class="p">Health probes for Kubernetes (liveness / readiness)</text>
+
+  <rect x="500" y="770" width="425" height="205" rx="10" class="panel"/>
+  <text x="518" y="796" class="hp">Delivery &amp; platform</text><text x="680" y="796" class="tag">planned</text>
+  <text x="518" y="822" class="p">Docker image per service · docker-compose for local dev</text>
+  <text x="518" y="844" class="p">GitHub Actions: build, tests, Testcontainers, image push</text>
+  <text x="518" y="866" class="p">Kubernetes (AWS EKS) + Helm charts</text>
+  <text x="518" y="888" class="p">ArgoCD (GitOps) · Terraform for infrastructure</text>
+  <text x="518" y="910" class="p">Secrets: K8s Secret / External Secrets (JWT_SECRET, MAIL_*)</text>
+  <text x="518" y="932" class="p">Config: Spring Cloud Config or ConfigMaps</text>
+
+  <rect x="955" y="770" width="400" height="205" rx="10" class="panel"/>
+  <text x="973" y="796" class="h">Quality &amp; security</text>
+  <text x="973" y="822" class="t">JUnit 5 · Mockito · MockMvc / WebTestClient</text>
+  <text x="973" y="844" class="t">@DataJpaTest on the real Flyway schema</text>
+  <text x="973" y="866" class="t">SQL statement counter as an N+1 guard</text>
+  <text x="973" y="888" class="t">Signed-JWT tests: 401 / 403 per role</text>
+  <text x="973" y="910" class="p">planned: gitleaks secret scanning in CI</text>
+  <text x="973" y="932" class="p">planned: RS256 + JWKS instead of a shared secret</text>
+  <text x="973" y="954" class="p">planned: dependency scanning (Dependabot)</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTphNzRhODQyMy1lMjExLTRjMzAtOWFmOC0yNzQxYzViYzg5MjQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaE69igv2fPwQVl/j5Ai1rEUAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo4ZDM1ZTU0Yi1iMzAyLTQ1OGUtOWJjYS0zYzMxZjhjYjJiMTBscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoXosHkqN064eKaOSI4bofyQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggLhWvrlM6wRYoSVjlDVBeKAEDxeDvJIqg+m8l4WZ0Bm2kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaAJ3a2Vrmfi+jKcdj9OhKmEAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIPvER5UvWDsSLROdDJo+znv6uB6ByKwwdsnBhfM3SbHZZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSu1Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmE3NGE4NDIzLWUyMTEtNGMzMC05YWY4LTI3NDFjNWJjODkyNC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmMxNGRiMDcyLWVmMjQtNDFhYy05MzBmLWFmZTI5YmQ0YjZlNHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAuFa+uUzrBFihJWOUNUF4oAQPF4O8kiqD6byXhZnQGbaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg4Ntaa0m2BgOXNbwt/24zikyWIj7ZqxcOsnFziTzdGm+iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggogwbiofDejZAGaW5YizZbFfFDZakBriSm35yJxhBfUJ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQMwe8c97PuHNan51oR/uD0UJcIKu/bxhr7Elw3/+IdpaKcmuz57LUDiX9rS30drJ/dkF3O5WF9m2B90BSMdp8es=</c2pa:manifest></metadata></svg>

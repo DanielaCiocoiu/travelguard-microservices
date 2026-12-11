@@ -35,6 +35,7 @@ public class PersonController {
         this.personService = personService;
         this.personMapper = personMapper;
     }
+
     @Operation(summary = "Get all persons")
     @PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
     @GetMapping("/persons")
@@ -46,6 +47,8 @@ public class PersonController {
         }
         return new ResponseEntity<>(personDtoList, HttpStatus.OK);
     }
+
+
     @Operation(summary = "Get a persons by its id")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Found the person",
@@ -62,6 +65,8 @@ public class PersonController {
         PersonDto personDto = personMapper.toDto(person);
         return new ResponseEntity<>(personDto, HttpStatus.OK);
     }
+
+
     @Operation(summary = "Create a person")
     @PostMapping("/person")
     @ResponseStatus(HttpStatus.CREATED)
@@ -73,16 +78,18 @@ public class PersonController {
         logger.info("Created new person {}", personSaved);
         return personMapper.toDto(personSaved);
     }
+
     @Operation(summary = "Update a person")
     @PutMapping("/person")
     @ResponseStatus(HttpStatus.OK)
    @PreAuthorize("hasRole('MODERATOR') or hasRole('ADMIN')")
-    public PersonDto savePerson(@RequestBody PersonDto personDto) {
+    public PersonDto savePerson(@Valid @RequestBody PersonDto personDto) {
         Person personToBeSaved = personMapper.toEntity(personDto);
         Person personSaved = personService.save(personToBeSaved);
         logger.info("Created new person {}", personSaved);
         return personMapper.toDto(personSaved);
     }
+
     @Operation(summary = "Delete a person")
     @DeleteMapping("/person/{id}")
     @ResponseStatus(HttpStatus.OK)
@@ -113,6 +120,7 @@ public class PersonController {
             return ResponseEntity.notFound().build();
         }
     }
+
     @Operation(summary = "Get all persons sorted alphabetically")
     @PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
     @GetMapping("/persons/sort")
