@@ -1,5 +1,6 @@
 package com.travelguard.service.person;
 
+import com.travelguard.dto.PersonDto;
 import com.travelguard.model.Person;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -13,6 +14,8 @@ public interface PersonService {
     Person findById(Integer theId);
 
     Person save(Person person);
+
+    Person update(Integer id, PersonDto request);
 
     Boolean deleteById(Integer theId);
 

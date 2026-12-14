@@ -1,8 +1,6 @@
 package com.travelguard.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.travelguard.model.Policy;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -13,36 +11,39 @@ import java.util.List;
 
 
 public class PersonDto {
-
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY) // id-ul îl dă serverul (POST) sau URL-ul (PUT)
     private Integer id;
+
     // Validarea stă pe DTO (contractul API-ului), ca @Valid din controller să dea 400 înainte de service.
     // Aceleași limite rămân pe entitate, ca plasă de siguranță la persist.
     @NotBlank(message = "Name is required")
     @Size(max = 60, message = "Name should have a maximum length of 60 characters")
     private String name;
+
     @NotNull(message = "Age is required")
     @Min(value = 18, message = "Age must be greater than or equal to 18")
     @Max(value = 60, message = "Age must be less than or equal to 60")
     private Integer age;
-    private String nationality;
-    @JsonSerialize
-    @JsonProperty("Policies list for each person: ")
-    private List<Policy> policyList;
 
-    public PersonDto(Integer id, String name, Integer age, String nationality, List<Policy> policyList) {
+    private String nationality;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private List<Integer> policyIds;
+
+    public PersonDto(Integer id, String name, Integer age, String nationality, List<Integer> policyIds) {
         this.id = id;
         this.name = name;
         this.age = age;
         this.nationality = nationality;
-        this.policyList = policyList;
+        this.policyIds = policyIds;
     }
 
 
-    public PersonDto(String name, Integer age, String nationality, List<Policy> policyList) {
+    public PersonDto(String name, Integer age, String nationality, List<Integer> policyIds) {
         this.name = name;
         this.age = age;
         this.nationality = nationality;
-        this.policyList = policyList;
+        this.policyIds = policyIds;
     }
 
     public PersonDto() {
@@ -80,12 +81,12 @@ public class PersonDto {
         this.nationality = nationality;
     }
 
-    public List<Policy> getPolicyList() {
-        return policyList;
+    public List<Integer> getPolicyIds() {
+        return policyIds;
     }
 
-    public void setPolicyList(List<Policy> policyList) {
-        this.policyList = policyList;
+    public void setPolicyIds(List<Integer> policyIds) {
+        this.policyIds = policyIds;
     }
 
    }

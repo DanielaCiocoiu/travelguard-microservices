@@ -80,14 +80,14 @@ public class PersonController {
     }
 
     @Operation(summary = "Update a person")
-    @PutMapping("/person")
-    @ResponseStatus(HttpStatus.OK)
-   @PreAuthorize("hasRole('MODERATOR') or hasRole('ADMIN')")
-    public PersonDto savePerson(@Valid @RequestBody PersonDto personDto) {
-        Person personToBeSaved = personMapper.toEntity(personDto);
-        Person personSaved = personService.save(personToBeSaved);
-        logger.info("Created new person {}", personSaved);
-        return personMapper.toDto(personSaved);
+    @PutMapping("/person/{id}")
+    @PreAuthorize("hasRole('MODERATOR') or hasRole('ADMIN')")
+    public PersonDto updatePerson(@PathVariable int id, @Valid @RequestBody PersonDto request) {
+        Person updated = personService.update(id, request);
+        logger.info("Updated person with ID: {}", id);
+        // Tranzacția s-a închis: policyList e citibilă doar pentru că findById are @EntityGraph.
+        // Răspunsul expune doar id-urile polițelor, nu entități (vezi PersonUpdateIntegrationTest).
+        return personMapper.toDto(updated);
     }
 
     @Operation(summary = "Delete a person")

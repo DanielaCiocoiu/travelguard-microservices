@@ -1,5 +1,6 @@
 package com.travelguard.service.person;
 
+import com.travelguard.dto.PersonDto;
 import com.travelguard.error.person.PersonNotFoundException;
 import com.travelguard.error.person.PersonHasPoliciesException;
 import com.travelguard.model.Person;
@@ -7,6 +8,7 @@ import com.travelguard.repository.PersonRepository;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -51,6 +53,19 @@ public class PersonServiceIml implements PersonService {
         // pe entitate la persist (ConstraintViolationException -> 400 în ApiExceptionHandler).
         // Înainte: save() rula ÎNAINTE de verificarea vârstei, iar verificarea (< 0) era cod mort.
         return personRepository.save(person);
+    }
+
+    @Transactional
+    @Override
+    public Person update(Integer id, PersonDto request) {
+        // Entitatea încărcată în tranzacție e managed: dirty checking scrie UPDATE-ul la commit, fără save().
+        Person person = personRepository.findById(id)
+                .orElseThrow(() -> new PersonNotFoundException("Person id not found - " + id));
+
+        person.setName(request.getName());
+        person.setAge(request.getAge());
+        person.setNationality(request.getNationality());
+        return person;
     }
 
     @Override
