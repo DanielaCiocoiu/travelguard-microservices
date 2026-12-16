@@ -1,6 +1,5 @@
 package com.travelguard.controller;
 
-import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.travelguard.model.Person;
 import com.travelguard.repository.PersonRepository;
 import org.junit.jupiter.api.Test;
@@ -8,22 +7,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
-import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
-import java.nio.charset.StandardCharsets;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 
+import static com.travelguard.support.TestTokens.bearer;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD;
@@ -58,7 +48,7 @@ class PersonUpdateIntegrationTest {
     @Test
     void unknownPerson_returns404ProblemDetail() {
         client.put().uri("/api/person/999")
-                .header("Authorization", bearer("ROLE_ADMIN"))
+                .header("Authorization", bearer(secret, "ROLE_ADMIN"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(Map.of("name", "Kevin", "age", 40, "nationality", "french"))
                 .exchange()
@@ -75,7 +65,7 @@ class PersonUpdateIntegrationTest {
         Person before = personRepository.findById(4).orElseThrow();
 
         client.put().uri("/api/person/4")
-                .header("Authorization", bearer("ROLE_ADMIN"))
+                .header("Authorization", bearer(secret, "ROLE_ADMIN"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(Map.of("name", "Kevin", "age", 70, "nationality", "french"))
                 .exchange()
@@ -95,7 +85,7 @@ class PersonUpdateIntegrationTest {
     @Test
     void update_changesScalarFields_andPersistsThem() {
         client.put().uri("/api/person/4")
-                .header("Authorization", bearer("ROLE_ADMIN"))
+                .header("Authorization", bearer(secret, "ROLE_ADMIN"))
                 .contentType(MediaType.APPLICATION_JSON)
                 // doar câmpurile editabile; id vine din URL, policyIds sunt read-only
                 .bodyValue(Map.of("name", "Kevin", "age", 40, "nationality", "french"))
@@ -123,7 +113,7 @@ class PersonUpdateIntegrationTest {
 
         // 2. clientul „încearcă” să golească lista
         client.put().uri("/api/person/4")
-                .header("Authorization", bearer("ROLE_ADMIN"))
+                .header("Authorization", bearer(secret, "ROLE_ADMIN"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(Map.of("name", "Kevin", "age", 40, "nationality", "french",
                         "policyIds", List.of()))
@@ -137,21 +127,4 @@ class PersonUpdateIntegrationTest {
         assertThat(after).isEqualTo(before);
     }
 
-    /**
-     * Token semnat real, la fel ca auth: HS256, claim "roles".
-     */
-    private String bearer(String role) {
-        SecretKey key = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-        NimbusJwtEncoder encoder = new NimbusJwtEncoder(new ImmutableSecret<>(key));
-        Instant now = Instant.now();
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .subject("test-" + role.toLowerCase())
-                .issuedAt(now)
-                .expiresAt(now.plus(5, ChronoUnit.MINUTES))
-                .claim("roles", List.of(role))
-                .build();
-        String token = encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
-                .getTokenValue();
-        return "Bearer " + token;
-    }
 }
