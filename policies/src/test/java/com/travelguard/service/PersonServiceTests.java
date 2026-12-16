@@ -1,7 +1,10 @@
 package com.travelguard.service;
 
 import com.travelguard.controller.Setup;
+import com.travelguard.dto.PersonDto;
 import com.travelguard.error.person.PersonHasPoliciesException;
+import com.travelguard.mappers.PersonMapper;
+import com.travelguard.mappers.PersonMapperImpl;
 import com.travelguard.model.BenefitAndLimit;
 import com.travelguard.model.Person;
 import com.travelguard.model.Policy;
@@ -16,6 +19,7 @@ import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -27,7 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -40,6 +44,9 @@ public class PersonServiceTests {
     private PersonServiceIml personServiceIml;
     @Mock
     private PersonRepository personRepository;
+    // mapper-ul generat de MapStruct, real: maparea policyList -> policyIds face parte din ce testăm
+    @Spy
+    private PersonMapper personMapper = new PersonMapperImpl();
 
     private List<Person> personList;
 
@@ -117,12 +124,19 @@ public class PersonServiceTests {
     }
 
     @Test
-    public void testGetPersonsInPages() {
-        Pageable pageable = PageRequest.of(0, 10);
+    void findPage_mapsEntitiesToDtos_andKeepsPageMetadata() {
+        Pageable pageable = PageRequest.of(0, 3);
         personList = List.of(person, person1, person2);
-        Page<Person> page = new PageImpl<>(personList, pageable, personList.size());
+        // 3 din 7: totalul vine din count query, nu din mărimea paginii
+        Page<Person> page = new PageImpl<>(personList, pageable, 7);
         Mockito.when(personRepository.findAll(pageable)).thenReturn(page);
-        Iterable<Person> result = personServiceIml.getPersonsInPages(pageable);
-        assertNotNull(result);
+
+        Page<PersonDto> result = personServiceIml.findPage(pageable);
+
+        assertThat(result.getTotalElements()).isEqualTo(7);
+        assertThat(result.getContent()).extracting(PersonDto::getName)
+                .containsExactly("Maria", "Irina", "Iona");
+        assertThat(result.getContent()).allSatisfy(dto ->
+                assertThat(dto.getPolicyIds()).containsExactly(policyOb.getId()));
     }
 }

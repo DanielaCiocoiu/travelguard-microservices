@@ -1,12 +1,13 @@
 package com.travelguard.service.person;
 
 import com.travelguard.dto.PersonDto;
-import com.travelguard.error.person.PersonNotFoundException;
 import com.travelguard.error.person.PersonHasPoliciesException;
+import com.travelguard.error.person.PersonNotFoundException;
+import com.travelguard.mappers.PersonMapper;
 import com.travelguard.model.Person;
 import com.travelguard.repository.PersonRepository;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,24 +17,26 @@ import java.util.List;
 public class PersonServiceIml implements PersonService {
 
     private final PersonRepository personRepository;
+    private final PersonMapper personMapper;
 
-    public PersonServiceIml(PersonRepository personRepository) {
+    public PersonServiceIml(PersonRepository personRepository, PersonMapper personMapper) {
         this.personRepository = personRepository;
+        this.personMapper = personMapper;
     }
 
+    // Maparea rulează în tranzacție: mapper-ul citește policyList (LAZY), iar @BatchSize o încarcă
+    // pentru toată pagina dintr-un query. În afara tranzacției ar fi LazyInitializationException.
+    // readOnly: fără dirty checking la flush, iar intenția e explicită.
+    @Transactional(readOnly = true)
     @Override
-    public Iterable<Person> getPersonsSortedAlphabetically(Sort sort) {
-        return personRepository.findAll(sort);
+    public Page<PersonDto> findPage(Pageable pageable) {
+        return personRepository.findAll(pageable).map(personMapper::toDto);
     }
 
+    @Transactional(readOnly = true)
     @Override
-    public Iterable<Person> getPersonsInPages(Pageable pageable) {
-        return personRepository.findAll(pageable).getContent();
-    }
-
-    @Override
-    public List<Person> findPersonsByNationality(String nationality, Pageable pageable) {
-        return personRepository.findPersonsByNationality(nationality, pageable);
+    public Page<PersonDto> findPersonsByNationality(String nationality, Pageable pageable) {
+        return personRepository.findPersonsByNationality(nationality, pageable).map(personMapper::toDto);
     }
 
     @Override
@@ -43,8 +46,8 @@ public class PersonServiceIml implements PersonService {
 
     @Override
     public Person findById(Integer theId) {
-         return personRepository.findById(theId)
-         .orElseThrow(() -> new PersonNotFoundException("Person id not found - " + theId));
+        return personRepository.findById(theId)
+                .orElseThrow(() -> new PersonNotFoundException("Person id not found - " + theId));
     }
 
     @Override

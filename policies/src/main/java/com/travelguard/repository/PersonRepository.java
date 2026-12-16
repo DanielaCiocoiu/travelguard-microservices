@@ -1,6 +1,7 @@
 package com.travelguard.repository;
 
 import com.travelguard.model.Person;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -22,5 +23,5 @@ public interface PersonRepository extends JpaRepository<Person, Integer>, Paging
     @EntityGraph(attributePaths = "policyList")
     Optional<Person> findById(Integer id);
 
-    List<Person> findPersonsByNationality(String nationality, Pageable pageable);
+    Page<Person> findPersonsByNationality(String nationality, Pageable pageable);
 }

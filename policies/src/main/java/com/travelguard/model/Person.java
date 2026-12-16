@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Builder;
+import org.hibernate.annotations.BatchSize;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +38,11 @@ public class Person {
     // cu @EntityGraph acolo unde PersonDto chiar le afișează.
     // @JsonIgnore: endpoint-urile care întorc direct entitatea nu ating colecția în afara tranzacției
     // (open-in-view=false), deci nici LazyInitializationException.
+    // @BatchSize: pe liste paginate, polițele tuturor persoanelor din pagină vin într-un singur
+    // SELECT ... WHERE person_id IN (...), nu câte unul pe persoană (N+1). Fetch join nu se poate:
+    // JOIN pe colecție + paginare = paginare în memorie.
     @OneToMany(mappedBy = "createdBy")
+    @BatchSize(size = 50)
     @JsonIgnore
     private List<Policy> policyList;
 
@@ -59,7 +64,6 @@ public class Person {
         policyList.add(policy);
         policy.setCreatedBy(this);
     }
-
     public List<Policy> getPolicyList() {
         return policyList;
     }

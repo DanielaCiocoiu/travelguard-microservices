@@ -2,8 +2,8 @@ package com.travelguard.service.person;
 
 import com.travelguard.dto.PersonDto;
 import com.travelguard.model.Person;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 
 import java.util.List;
 
@@ -19,10 +19,8 @@ public interface PersonService {
 
     Boolean deleteById(Integer theId);
 
-    Iterable<Person> getPersonsSortedAlphabetically(Sort sort);
+    Page<PersonDto> findPersonsByNationality(String nationality, Pageable pageable);
 
-    Iterable<Person> getPersonsInPages(Pageable pageable);
+    Page<PersonDto> findPage(Pageable pageable);
 
-    List<Person> findPersonsByNationality(String nationality, Pageable pageable);
-
-   }
+}

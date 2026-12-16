@@ -13,9 +13,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -101,48 +101,20 @@ public class PersonController {
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
-    //http://localhost:8082/api/persons/9/Ilinca
-    @PatchMapping("/persons/{id}/{name}")
-    @PreAuthorize("hasRole('MODERATOR') or hasRole('ADMIN')")
-    public ResponseEntity<Person> updatePersonName(@PathVariable int id, @PathVariable String name) {
-        var thePerson = personService.findAll()
-                .stream()
-                .filter(d -> d.getId().equals(id))
-                .findFirst()
-                .orElse(null);
-
-        if (thePerson != null) {
-            thePerson.setName(name);
-            personService.save(thePerson);
-            logger.info("Updated new person with name: " + name);
-            return ResponseEntity.ok(thePerson);
-        } else {
-            return ResponseEntity.notFound().build();
-        }
-    }
-
-    @Operation(summary = "Get all persons sorted alphabetically")
+    // GET /api/persons/page?page=0&size=20&sort=name,asc  (page, size, sort sunt opționale)
+    @Operation(summary = "Get persons in pages")
     @PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
-    @GetMapping("/persons/sort")
-    public Iterable<Person> getPersonsSortedAlphabetically() {
-        return personService.getPersonsSortedAlphabetically(Sort.by("name").ascending());
-    }
-
-    //http://localhost:8082/api/persons/page?page=0&size=2
-    @Operation(summary = "Get all persons in pages")
-   @PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
     @GetMapping("/persons/page")
-    public Iterable<Person> getPersonsInPages(@RequestParam int page, @RequestParam int size) {
-        return personService.getPersonsInPages(PageRequest.of(page, size));
+    public Page<PersonDto> getPersonsInPages(@PageableDefault(size = 20, sort = "name") Pageable pageable) {
+        return personService.findPage(pageable);
     }
 
-    //http://localhost:8082/api/nationality/romana?page=0&size=2
-    @Operation(summary = "Get persons paginated and sorted by nationality")
+    // GET /api/nationality/romanian?page=0&size=2
+    @Operation(summary = "Get persons by nationality, in pages")
     @PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
     @GetMapping("/nationality/{nationality}")
-    public List<Person> findPersonsByNationality(@PathVariable String nationality, @RequestParam int page, @RequestParam int size) {
-        final Sort sort = Sort.by("name").ascending();
-        final Pageable pageable = PageRequest.of(page, size, sort);
+    public Page<PersonDto> findPersonsByNationality(@PathVariable String nationality,
+                                                    @PageableDefault(size = 20, sort = "name") Pageable pageable) {
         return personService.findPersonsByNationality(nationality, pageable);
     }
 
