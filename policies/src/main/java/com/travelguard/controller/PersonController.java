@@ -37,7 +37,7 @@ public class PersonController {
     }
 
     @Operation(summary = "Get all persons")
-    @PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('USER')")
     @GetMapping("/persons")
     public ResponseEntity<List<PersonDto>> findAll() {
         List<Person> personList = personService.findAll();
@@ -59,7 +59,7 @@ public class PersonController {
             @ApiResponse(responseCode = "404", description = "Person not found",
                     content = @Content)})
     @GetMapping("/person/{id}")
-    @PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('USER')")
     public ResponseEntity<PersonDto> getPersonId(@PathVariable int id) {
         Person person = personService.findById(id);
         PersonDto personDto = personMapper.toDto(person);
@@ -70,7 +70,7 @@ public class PersonController {
     @Operation(summary = "Create a person")
     @PostMapping("/person")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('MODERATOR') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('MODERATOR')")
     public PersonDto addNewPerson(@Valid @RequestBody PersonDto personDto) {
         personDto.setId(0);
         Person personToBeSaved = personMapper.toEntity(personDto);
@@ -81,7 +81,7 @@ public class PersonController {
 
     @Operation(summary = "Update a person")
     @PutMapping("/person/{id}")
-    @PreAuthorize("hasRole('MODERATOR') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('MODERATOR')")
     public PersonDto updatePerson(@PathVariable int id, @Valid @RequestBody PersonDto request) {
         Person updated = personService.update(id, request);
         logger.info("Updated person with ID: {}", id);
@@ -93,7 +93,7 @@ public class PersonController {
     @Operation(summary = "Delete a person")
     @DeleteMapping("/person/{id}")
     @ResponseStatus(HttpStatus.OK)
-    @PreAuthorize("hasRole('MODERATOR') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('MODERATOR')")
     public ResponseEntity<String> deletePerson(@PathVariable(value = "id") int id) {
         PersonDto personDto = personMapper.toDto(personService.findById(id));
         personService.deleteById(personDto.getId());
@@ -103,7 +103,7 @@ public class PersonController {
 
     // GET /api/persons/page?page=0&size=20&sort=name,asc  (page, size, sort sunt opționale)
     @Operation(summary = "Get persons in pages")
-    @PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('USER')")
     @GetMapping("/persons/page")
     public Page<PersonDto> getPersonsInPages(@PageableDefault(size = 20, sort = "name") Pageable pageable) {
         return personService.findPage(pageable);
@@ -111,7 +111,7 @@ public class PersonController {
 
     // GET /api/nationality/romanian?page=0&size=2
     @Operation(summary = "Get persons by nationality, in pages")
-    @PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
+    @PreAuthorize("hasRole('USER')")
     @GetMapping("/nationality/{nationality}")
     public Page<PersonDto> findPersonsByNationality(@PathVariable String nationality,
                                                     @PageableDefault(size = 20, sort = "name") Pageable pageable) {

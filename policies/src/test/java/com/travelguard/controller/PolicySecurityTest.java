@@ -6,6 +6,7 @@ import com.travelguard.dto.PolicyDto;
 import com.travelguard.mappers.PolicyMapper;
 import com.travelguard.model.Policy;
 import com.travelguard.service.policy.PolicyService;
+import com.travelguard.support.TestTokens;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -129,6 +130,33 @@ class PolicySecurityTest {
 
         mockMvc.perform(get("/api/policies").header("Authorization", "Bearer " + expired))
                 .andExpect(status().isUnauthorized());
+    }
+
+    // ---------- nivelul 3: ierarhia de roluri (ADMIN > MODERATOR > USER) ----------
+
+    /**
+     * Pozitiv: ierarhia e legata de @PreAuthorize. Adminul are in token DOAR ROLE_ADMIN,
+     * deci trece de hasRole('USER') numai daca ierarhia ii adauga ROLE_USER.
+     * Fara ierarhie: 403.
+     */
+    @Test
+    void admin_inheritsUserRole_onUserEndpoint() throws Exception {
+        mockMvc.perform(get("/api/type").header("Authorization", TestTokens.bearer(secret, "ROLE_ADMIN")))
+                .andExpect(status().isOk());
+    }
+
+    /**
+     * Negativ: ierarhia merge doar in jos si @PreAuthorize inca restrictioneaza.
+     * Testul pozitiv de mai sus ar fi verde si daca method security ar fi oprita
+     * (adminul e autentificat); acesta ar pica.
+     */
+    @Test
+    void user_doesNotInheritModeratorRole_onModeratorEndpoint() throws Exception {
+        mockMvc.perform(get("/api/exportToExcel").header("Authorization", TestTokens.bearer(secret, "ROLE_USER")))
+                .andExpect(status().isForbidden());
+
+        // 403 vine inainte de logica: exportul nu ruleaza deloc
+        verify(policyService, never()).exportExcel();
     }
 
     // ---------- helpers ----------
