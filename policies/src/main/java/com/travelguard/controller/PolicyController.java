@@ -47,7 +47,7 @@ public class PolicyController {
     }
 
     @Operation(summary = "Retrieve all policies")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasRole('MODERATOR')")
     @GetMapping("/policies")
     public ResponseEntity<List<PolicyDto>> findAll() {
         List<Policy> policyList = policyService.findAll();
@@ -68,7 +68,7 @@ public class PolicyController {
                     content = @Content),
             @ApiResponse(responseCode = "404", description = "Policy not found",
                     content = @Content)})
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasRole('MODERATOR')")
     @GetMapping("/policy/{policyId}")
     public ResponseEntity<PolicyDto> getPolicy(@Parameter(description = "id of policy to be searched")
                                                @PathVariable int policyId) {
@@ -114,7 +114,7 @@ public class PolicyController {
 
     //http://localhost:8082/api/type
     @Operation(summary = "Get all policies by type")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasRole('MODERATOR')")
     @GetMapping("/type")
     public ResponseEntity<Map<Type, Long>> findAllPoliciesByType() {
         Map<Type, Long> result = policyService.findAllByType();
@@ -124,7 +124,7 @@ public class PolicyController {
 
     //http://localhost:8082/api/policies/price/50.0
     @Operation(summary = "Get all policies by price")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasRole('MODERATOR')")
     @GetMapping("/policies/price/{price}")
     public List<Policy> findPolicyByPriceBefore(@PathVariable double price) {
         return policyService.findPolicyByPriceBefore(price);
@@ -132,7 +132,7 @@ public class PolicyController {
 
     //http://localhost:8082/api/validity
     @Operation(summary = "Get all policies by validity")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasRole('MODERATOR')")
     @GetMapping("/validity")
     public ResponseEntity<List<PolicyDto>> findAllPoliciesValidity() {
         List<PolicyDto> policyDtoList = policyMapper.toDtoList(policyService.findAllByValidity());
@@ -173,14 +173,14 @@ public class PolicyController {
 
     //http://localhost:8082/api/policies/page?page=0&size=2
     @Operation(summary = "Get all policies by page")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasRole('MODERATOR')")
     @GetMapping("/policies/page")
     public Iterable<Policy> getPersonsInPages(@RequestParam int page, @RequestParam int size) {
         return policyService.getPoliciesInPages(PageRequest.of(page, size));
     }
 
     // http://localhost:8082/api/numberOfPoliciesByEachPerson/2023-01-12/2023-12-15
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasRole('MODERATOR')")
     @GetMapping("/numberOfPoliciesByEachPerson/{firstDate}/{lastDate}")
     public ResponseEntity<Map<Integer, Map<LocalDate, Integer>>> getReportNumberOfPoliciesMadeByEachPerson(
             @PathVariable @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate firstDate,
@@ -190,7 +190,7 @@ public class PolicyController {
     }
 
     //http://localhost:8082/api/numberOfPoliciesByPersonId/2/2023-01-12/2023-12-15
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasRole('MODERATOR')")
     @GetMapping("/numberOfPoliciesByPersonId/{personId}/{firstDate}/{lastDate}")
     public ResponseEntity<Map<LocalDate, Integer>> getNumberOfPoliciesMadeByEachPersonEachMonthInGivenTimeIntervalByPersonId(
             @PathVariable Integer personId,

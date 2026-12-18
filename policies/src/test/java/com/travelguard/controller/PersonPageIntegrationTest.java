@@ -50,7 +50,7 @@ class PersonPageIntegrationTest {
     @Test
     void page_returnsDtosWithPolicyIds_inThreeQueries() {
         client.get().uri("/api/persons/page?page=0&size=5&sort=id")
-                .header("Authorization", bearer(secret, "ROLE_USER"))
+                .header("Authorization", bearer(secret, "ROLE_MODERATOR"))
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()
@@ -69,12 +69,22 @@ class PersonPageIntegrationTest {
     void nationality_isPagedAndSortedByNameByDefault() {
         // 6 persoane romanian în seed; implicit sort=name
         client.get().uri("/api/nationality/romanian?size=2")
-                .header("Authorization", bearer(secret, "ROLE_USER"))
+                .header("Authorization", bearer(secret, "ROLE_MODERATOR"))
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.totalElements").isEqualTo(6)
                 .jsonPath("$.content[*].name").value(contains("Ana Ion", "Ioana Garan"))
                 .jsonPath("$.content[0].policyIds").value(containsInAnyOrder(1, 3, 6));
+    }
+
+    @Test
+    void customer_cannotReadAnotherCustomer_byChangingTheId() {
+        // BOLA: signup e public și dă ROLE_USER, deci USER = client. Un client nu are voie să citească
+        // datele altui client schimbând id-ul din URL. Clienții își vor vedea doar datele lor prin /api/me/**.
+        client.get().uri("/api/person/7")
+                .header("Authorization", bearer(secret, "ROLE_USER"))
+                .exchange()
+                .expectStatus().isForbidden();
     }
 }

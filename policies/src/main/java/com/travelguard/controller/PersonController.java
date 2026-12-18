@@ -37,7 +37,7 @@ public class PersonController {
     }
 
     @Operation(summary = "Get all persons")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasRole('MODERATOR')")
     @GetMapping("/persons")
     public ResponseEntity<List<PersonDto>> findAll() {
         List<Person> personList = personService.findAll();
@@ -59,7 +59,7 @@ public class PersonController {
             @ApiResponse(responseCode = "404", description = "Person not found",
                     content = @Content)})
     @GetMapping("/person/{id}")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasRole('MODERATOR')")
     public ResponseEntity<PersonDto> getPersonId(@PathVariable int id) {
         Person person = personService.findById(id);
         PersonDto personDto = personMapper.toDto(person);
@@ -103,7 +103,7 @@ public class PersonController {
 
     // GET /api/persons/page?page=0&size=20&sort=name,asc  (page, size, sort sunt opționale)
     @Operation(summary = "Get persons in pages")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasRole('MODERATOR')")
     @GetMapping("/persons/page")
     public Page<PersonDto> getPersonsInPages(@PageableDefault(size = 20, sort = "name") Pageable pageable) {
         return personService.findPage(pageable);
@@ -111,7 +111,7 @@ public class PersonController {
 
     // GET /api/nationality/romanian?page=0&size=2
     @Operation(summary = "Get persons by nationality, in pages")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasRole('MODERATOR')")
     @GetMapping("/nationality/{nationality}")
     public Page<PersonDto> findPersonsByNationality(@PathVariable String nationality,
                                                     @PageableDefault(size = 20, sort = "name") Pageable pageable) {

@@ -69,10 +69,19 @@ class PolicySecurityTest {
     }
 
     @Test
-    void user_getPolicies_returns200() throws Exception {
+    void customer_getPolicies_returns403_andNothingIsRead() throws Exception {
+        // USER = client (signup public): lista tuturor polițelor e doar pentru personal
+        mockMvc.perform(get("/api/policies").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_USER"))))
+                .andExpect(status().isForbidden());
+
+        verify(policyService, never()).findAll();
+    }
+
+    @Test
+    void moderator_getPolicies_returns200() throws Exception {
         given(policyMapper.toDtoList(any())).willReturn(List.of(new PolicyDto()));
 
-        mockMvc.perform(get("/api/policies").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_USER"))))
+        mockMvc.perform(get("/api/policies").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_MODERATOR"))))
                 .andExpect(status().isOk());
     }
 
@@ -136,11 +145,11 @@ class PolicySecurityTest {
 
     /**
      * Pozitiv: ierarhia e legata de @PreAuthorize. Adminul are in token DOAR ROLE_ADMIN,
-     * deci trece de hasRole('USER') numai daca ierarhia ii adauga ROLE_USER.
+     * deci trece de hasRole('MODERATOR') numai daca ierarhia ii adauga ROLE_MODERATOR.
      * Fara ierarhie: 403.
      */
     @Test
-    void admin_inheritsUserRole_onUserEndpoint() throws Exception {
+    void admin_inheritsModeratorRole_onModeratorEndpoint() throws Exception {
         mockMvc.perform(get("/api/type").header("Authorization", TestTokens.bearer(secret, "ROLE_ADMIN")))
                 .andExpect(status().isOk());
     }
