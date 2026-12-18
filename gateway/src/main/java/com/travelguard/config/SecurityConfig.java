@@ -42,6 +42,7 @@ public class SecurityConfig {
                         .pathMatchers("/actuator/health").permitAll()
                         // defense in depth: auth verifica si el @PreAuthorize pe AdminController
                         .pathMatchers("/auth/admin/**").hasRole("ADMIN")
+                        .pathMatchers("/apiEmail/policy-report").hasRole("ADMIN")
                         // restul: doar autentificat; rolul exact il decide fiecare serviciu
                         .anyExchange().authenticated())
                 .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))

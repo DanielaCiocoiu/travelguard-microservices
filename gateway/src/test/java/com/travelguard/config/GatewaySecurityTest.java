@@ -119,13 +119,31 @@ class GatewaySecurityTest {
                 .expectStatus().isEqualTo(ROUTED_NO_INSTANCE);
     }
 
+    @Test
+    void email_onPolicyReportEndpoint_returns403() {
+        client.post().uri("/apiEmail/policy-report")
+                .header(HttpHeaders.AUTHORIZATION, bearer(SECRET, List.of("ROLE_USER"), inMinutes(5)))
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
+    @Test
+    void email_onPolicyReportEndpoint_isRouted() {
+        client.post().uri("/apiEmail/policy-report")
+                .header(HttpHeaders.AUTHORIZATION, bearer(SECRET, List.of("ROLE_ADMIN"), inMinutes(5)))
+                .exchange()
+                .expectStatus().isEqualTo(ROUTED_NO_INSTANCE);
+    }
+
     // ---------- helpers ----------
 
     private static Instant inMinutes(long minutes) {
         return Instant.now().plus(minutes, ChronoUnit.MINUTES);
     }
 
-    /** Emite un token la fel ca auth: HS256, subject, claim "roles". */
+    /**
+     * Emite un token la fel ca auth: HS256, subject, claim "roles".
+     */
     private static String bearer(String secret, List<String> roles, Instant expiresAt) {
         SecretKey key = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
         NimbusJwtEncoder encoder = new NimbusJwtEncoder(new ImmutableSecret<>(key));
