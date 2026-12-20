@@ -120,7 +120,7 @@ class GatewaySecurityTest {
     }
 
     @Test
-    void email_onPolicyReportEndpoint_returns403() {
+    void user_onPolicyReport_returns403() {
         client.post().uri("/apiEmail/policy-report")
                 .header(HttpHeaders.AUTHORIZATION, bearer(SECRET, List.of("ROLE_USER"), inMinutes(5)))
                 .exchange()
@@ -128,7 +128,7 @@ class GatewaySecurityTest {
     }
 
     @Test
-    void email_onPolicyReportEndpoint_isRouted() {
+    void admin_onPolicyReport_isRouted() {
         client.post().uri("/apiEmail/policy-report")
                 .header(HttpHeaders.AUTHORIZATION, bearer(SECRET, List.of("ROLE_ADMIN"), inMinutes(5)))
                 .exchange()

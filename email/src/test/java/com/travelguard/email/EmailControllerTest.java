@@ -21,7 +21,6 @@ class EmailControllerTest {
     void policyReport_isSuspended_andSendsNothing() {
         ResponseEntity<ProblemDetail> response = new EmailController(emailService).policyReport();
 
-
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_IMPLEMENTED);
         assertThat(response.getBody().getDetail()).contains("suspended");
         // statusul singur nu exclude un raport trimis înainte de return
