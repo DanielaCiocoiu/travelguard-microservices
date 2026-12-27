@@ -19,6 +19,8 @@ public interface PersonService {
 
     Boolean deleteById(Integer theId);
 
+    void linkAccount(Integer id, String username, String linkedBy);
+
     Page<PersonDto> findPersonsByNationality(String nationality, Pageable pageable);
 
     Page<PersonDto> findPage(Pageable pageable);

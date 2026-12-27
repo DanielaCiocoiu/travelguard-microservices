@@ -24,4 +24,6 @@ public interface PersonRepository extends JpaRepository<Person, Integer>, Paging
     Optional<Person> findById(Integer id);
 
     Page<Person> findPersonsByNationality(String nationality, Pageable pageable);
+
+    boolean existsByUserName(String userName);
 }

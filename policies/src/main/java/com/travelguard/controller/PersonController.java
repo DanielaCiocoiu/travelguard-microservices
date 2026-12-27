@@ -1,5 +1,5 @@
 package com.travelguard.controller;
-
+import com.travelguard.dto.LinkAccountRequest;
 import com.travelguard.dto.PersonDto;
 import com.travelguard.mappers.PersonMapper;
 import com.travelguard.model.Person;
@@ -19,6 +19,8 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -89,6 +91,21 @@ public class PersonController {
         // Răspunsul expune doar id-urile polițelor, nu entități (vezi PersonUpdateIntegrationTest).
         return personMapper.toDto(updated);
     }
+
+    // Sub-resursă separată de PUT /person/{id}: dreptul de a edita numele nu include
+    // dreptul de a muta dosarul pe alt cont. Moderatorul vine din JWT (validat deja de
+    // resource server), nu din body.
+    @Operation(summary = "Link a person to a customer account")
+    @PutMapping("/person/{id}/account")
+    @PreAuthorize("hasRole('MODERATOR')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void linkAccount(@PathVariable int id,
+                            @Valid @RequestBody LinkAccountRequest request,
+                            @AuthenticationPrincipal Jwt jwt) {
+        personService.linkAccount(id, request.username(), jwt.getSubject());
+        logger.info("Person {} linked to account {} by {}", id, request.username(), jwt.getSubject());
+    }
+
 
     @Operation(summary = "Delete a person")
     @DeleteMapping("/person/{id}")

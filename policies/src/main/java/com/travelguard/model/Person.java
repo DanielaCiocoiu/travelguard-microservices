@@ -6,12 +6,12 @@ import jakarta.validation.constraints.*;
 import lombok.Builder;
 import org.hibernate.annotations.BatchSize;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 @Table(name = "persons")
-@Builder(toBuilder = true)
 public class Person {
 
     @Id
@@ -22,6 +22,17 @@ public class Person {
     @Size(max = 60, message = "Name should have a maximum length of 60 characters")
     @Column(name = "name")
     private String name;
+
+    // Legătura cont <-> dosar: se setează doar prin linkAccount (PUT /person/{id}/account),
+    // nu la creare și nu prin PersonDto, ca dreptul de a edita numele să nu mute dosarul pe alt cont.
+    @Column(name = "username")
+    private String userName;
+
+    @Column(name = "linked_by")
+    private String linkedBy;
+
+    @Column(name = "linked_at")
+    private LocalDateTime linkedAt;
 
     @Min(value = 18, message = "Age must be greater than or equal to 18")
     @Max(value = 60, message = "Age must be less than or equal to 60")
@@ -46,6 +57,9 @@ public class Person {
     @JsonIgnore
     private List<Policy> policyList;
 
+    // @Builder pe constructor, nu pe clasă: pe clasă, Lombok ar cere un constructor cu TOATE câmpurile,
+    // deci și cu cele de legătură. Așa builder-ul nu poate crea o persoană deja legată de un cont.
+    @Builder(toBuilder = true)
     public Person(Integer id, String name, Integer age, String nationality, List<Policy> policyList) {
         this.id = id;
         this.name = name;
@@ -98,6 +112,25 @@ public class Person {
 
     public void setNationality(String nationality) {
         this.nationality = nationality;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public String getLinkedBy() {
+        return linkedBy;
+    }
+
+    public LocalDateTime getLinkedAt() {
+        return linkedAt;
+    }
+
+    /** Leagă dosarul de contul clientului; cele trei câmpuri se schimbă împreună, niciodată separat. */
+    public void linkAccount(String userName, String linkedBy, LocalDateTime linkedAt) {
+        this.userName = userName;
+        this.linkedBy = linkedBy;
+        this.linkedAt = linkedAt;
     }
 
     // equals pe id: două entități noi (id null) nu sunt egale; instanceof acceptă proxy-urile Hibernate.

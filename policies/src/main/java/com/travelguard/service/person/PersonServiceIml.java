@@ -1,6 +1,7 @@
 package com.travelguard.service.person;
 
 import com.travelguard.dto.PersonDto;
+import com.travelguard.error.person.AccountLinkConflictException;
 import com.travelguard.error.person.PersonHasPoliciesException;
 import com.travelguard.error.person.PersonNotFoundException;
 import com.travelguard.mappers.PersonMapper;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -69,6 +71,27 @@ public class PersonServiceIml implements PersonService {
         person.setAge(request.getAge());
         person.setNationality(request.getNationality());
         return person;
+    }
+
+    @Transactional
+    @Override
+    public void linkAccount(Integer id, String username, String linkedBy) {
+        Person person = personRepository.findById(id)
+                .orElseThrow(() -> new PersonNotFoundException("Person id not found - " + id));
+
+        // Fără re-legare: o suprascriere ar pierde cine și când a legat prima dată (audit).
+        // O corectură va fi o operație explicită de dezlegare, auditată separat.
+        if (person.getUserName() != null) {
+            throw new AccountLinkConflictException("Person " + id + " is already linked to an account");
+        }
+        // Verificarea dă un mesaj clar; UNIQUE din V4 rămâne plasa de siguranță pentru două cereri
+        // simultane (DataIntegrityViolationException -> 409 în ApiExceptionHandler).
+        if (personRepository.existsByUserName(username)) {
+            throw new AccountLinkConflictException("Account " + username + " is already linked to another person");
+        }
+
+        // Entitate managed: dirty checking scrie UPDATE-ul la commit, fără save().
+        person.linkAccount(username, linkedBy, LocalDateTime.now());
     }
 
     @Override

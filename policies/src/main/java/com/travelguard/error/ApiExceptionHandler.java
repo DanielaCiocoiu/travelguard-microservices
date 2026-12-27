@@ -1,5 +1,6 @@
 package com.travelguard.error;
 
+import com.travelguard.error.person.AccountLinkConflictException;
 import com.travelguard.error.person.PersonHasPoliciesException;
 import com.travelguard.error.person.PersonNotFoundException;
 import com.travelguard.error.policy.PolicyNotFoundException;
@@ -51,6 +52,12 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problem = problem(HttpStatus.CONFLICT, "Person has policies", ex.getMessage());
         problem.setProperty("policyCount", ex.getPolicyCount());
         return problem;
+    }
+
+    // 409: legătura cont <-> dosar ar încălca regula "un cont, un dosar"
+    @ExceptionHandler(AccountLinkConflictException.class)
+    public ProblemDetail handleAccountLinkConflict(AccountLinkConflictException ex) {
+        return problem(HttpStatus.CONFLICT, "Account link conflict", ex.getMessage());
     }
 
     // 409, plasă de siguranță: constrângere încălcată în DB (ex.: o poliță creată între verificare și delete).
