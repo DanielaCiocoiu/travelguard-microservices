@@ -73,7 +73,7 @@ class MyPoliciesIntegrationTest {
     @Test
     void invalidToken_getMyPolicies_returns401() {
         client.get().uri("/api/me/policies")
-                .header("Authorization", bearer(secret, " "))
+                .header("Authorization", bearer(secret, "Bearer invalid.jwt.token"))
                 .exchange()
                 .expectStatus().isUnauthorized();
     }
