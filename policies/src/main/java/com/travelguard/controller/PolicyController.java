@@ -23,6 +23,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.text.DateFormat;
@@ -198,5 +200,12 @@ public class PolicyController {
             @PathVariable @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate lastDate) {
         return new ResponseEntity<>(policyService.getNumberOfPoliciesMadeByEachPersonEachMonthInGivenTimeIntervalByPersonId(firstDate, lastDate, personId),
                 HttpStatus.OK);
+    }
+
+    @Operation(summary = "Get the policies of the logged-in customer")
+    @PreAuthorize("hasRole('USER')")
+    @GetMapping("/me/policies")
+    public List<PolicyDto> getMyPolicies(@AuthenticationPrincipal Jwt jwt) {
+        return policyService.findPoliciesOfAccount(jwt.getSubject());
     }
 }

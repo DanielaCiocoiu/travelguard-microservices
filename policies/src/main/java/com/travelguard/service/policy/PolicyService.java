@@ -1,5 +1,6 @@
 package com.travelguard.service.policy;
 
+import com.travelguard.dto.PolicyDto;
 import com.travelguard.model.Policy;
 import com.travelguard.model.Type;
 import org.springframework.data.domain.Pageable;
@@ -30,6 +31,8 @@ public interface PolicyService {
     ByteArrayInputStream exportExcel();
 
     Iterable<Policy> getPoliciesInPages(Pageable pageable);
+
+    List<PolicyDto> findPoliciesOfAccount(String username);
 
     Map<Integer, Map<LocalDate, Integer>> getNumberOfPoliciesMadeByEachPersonEachMonthInGivenTimeInterval(LocalDate firstDate, LocalDate lastDate);
 

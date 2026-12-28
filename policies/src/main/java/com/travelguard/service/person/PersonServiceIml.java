@@ -52,6 +52,12 @@ public class PersonServiceIml implements PersonService {
                 .orElseThrow(() -> new PersonNotFoundException("Person id not found - " + theId));
     }
 
+
+    public Person findByUserName(String userName) {
+        return personRepository.findByUserName(userName)
+                .orElseThrow(() -> new PersonNotFoundException("This account is not linked to a customer record yet "));
+    }
+
     @Override
     public Person save(Person person) {
         // Vârsta (18-60) se validează pe PersonDto (@Valid -> 400) și, ca plasă de siguranță,

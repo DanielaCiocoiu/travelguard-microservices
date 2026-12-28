@@ -172,4 +172,17 @@ public class PolicyServiceIml implements PolicyService {
         });
         return resultingReport;
     }
+
+
+    // Rolul și proprietarul: username vine din JWT, deci clientul nu poate cere polițele altcuiva.
+    @Transactional(readOnly = true)
+    @Override
+    public List<PolicyDto> findPoliciesOfAccount(String username) {
+        Person person = personServiceIml.findByUserName(username);   // cont nelegat -> 404
+
+        return policyRepository.getPolicyListByCreatedBy(person)     // WHERE person_id = ?
+                .stream()
+                .map(policyMapper::toDto)
+                .toList();
+    }
 }
