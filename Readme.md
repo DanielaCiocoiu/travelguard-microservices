@@ -181,8 +181,8 @@ Validation annotations used in the project:
 @Size(max = 20, message = "First name should have maximum length of 20 characters")
 @Positive
 @NotNull(message = "Age must not be null")
-@Min(value = 18, message = "Age must be greater than or equal to 18")
-@Max(value = 60, message = "Age must be less than or equal to 60")
+@Min(value = 18, message = "Age must be greater than or equal to 0")
+@Max(value = 60, message = "Age must be less than or equal to 120")
 ```
 
 ## Persistence Design

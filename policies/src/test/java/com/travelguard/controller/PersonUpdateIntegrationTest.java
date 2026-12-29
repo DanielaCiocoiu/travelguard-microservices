@@ -67,13 +67,13 @@ class PersonUpdateIntegrationTest {
         client.put().uri("/api/person/4")
                 .header("Authorization", bearer(secret, "ROLE_ADMIN"))
                 .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(Map.of("name", "Kevin", "age", 70, "nationality", "french"))
+                .bodyValue(Map.of("name", "Kevin", "age", 121, "nationality", "french"))
                 .exchange()
                 .expectStatus().isBadRequest()
                 .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .expectBody()
                 .jsonPath("$.title").isEqualTo("Validation failed")
-                .jsonPath("$.errors.age").isEqualTo("Age must be less than or equal to 60")
+                .jsonPath("$.errors.age").isEqualTo("Age must be less than or equal to 120")
                 .jsonPath("$.trace").doesNotExist();
 
         // starea din DB, nu doar răspunsul

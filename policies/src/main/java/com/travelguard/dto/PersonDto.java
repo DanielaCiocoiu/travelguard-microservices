@@ -15,14 +15,14 @@ public class PersonDto {
     private Integer id;
 
     // Validarea stă pe DTO (contractul API-ului), ca @Valid din controller să dea 400 înainte de service.
-    // Aceleași limite rămân pe entitate, ca plasă de siguranță la persist.
+    // Pe vârstă, 0-120 e doar plauzibilitate; limita 18-60 se aplică la emitere (PolicyServiceIml.issue).
     @NotBlank(message = "Name is required")
     @Size(max = 60, message = "Name should have a maximum length of 60 characters")
     private String name;
 
     @NotNull(message = "Age is required")
-    @Min(value = 18, message = "Age must be greater than or equal to 18")
-    @Max(value = 60, message = "Age must be less than or equal to 60")
+    @Min(value = 0, message = "Age must be greater than or equal to 0")
+    @Max(value = 120, message = "Age must be less than or equal to 120")
     private Integer age;
 
     private String nationality;

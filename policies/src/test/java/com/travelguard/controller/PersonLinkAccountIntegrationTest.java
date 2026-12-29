@@ -109,6 +109,17 @@ class PersonLinkAccountIntegrationTest {
         assertThat(personRepository.findById(4).orElseThrow().getUserName()).isNull();
     }
 
+    @Test
+    void moderator_linksCustomerOver60_returns204_andAgeIsUnchanged() {
+        link(2, MODERATOR, "vasile.milea")
+                .expectStatus().isNoContent();
+
+        Person after = personRepository.findById(2).orElseThrow();
+        assertThat(after.getAge()).isEqualTo(85);
+        assertThat(after.getUserName()).isEqualTo("vasile.milea");
+        assertThat(after.getLinkedBy()).isEqualTo(MODERATOR_SUBJECT);
+    }
+
     private WebTestClient.ResponseSpec link(int personId, String role, String username) {
         return client.put().uri("/api/person/{id}/account", personId)
                 .header("Authorization", bearer(secret, role))

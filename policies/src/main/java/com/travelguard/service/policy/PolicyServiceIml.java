@@ -1,6 +1,7 @@
 package com.travelguard.service.policy;
 
 import com.travelguard.dto.PolicyDto;
+import com.travelguard.error.person.PersonAgeException;
 import com.travelguard.error.person.PersonNotFoundException;
 import com.travelguard.error.policy.PolicyNotFoundException;
 import com.travelguard.mappers.PolicyMapper;
@@ -22,6 +23,9 @@ import java.util.stream.Collectors;
 @Service
 @Transactional
 public class PolicyServiceIml implements PolicyService {
+
+    private static final int MIN_INSURABLE_AGE = 18;
+    private static final int MAX_INSURABLE_AGE = 60;
 
     private final PolicyRepository policyRepository;
     private final PersonServiceIml personServiceIml;
@@ -46,15 +50,63 @@ public class PolicyServiceIml implements PolicyService {
     }
 
     @Override
-    public Policy save(Policy policy) {
+    public Policy issue(Policy policy) {
         // Fără cascade pe createdBy: polița trebuie să trimită la o persoană existentă.
         // findById dă 404 (PersonNotFoundException) în loc de un FK violation (500) la flush.
         Integer personId = policy.getCreatedBy() == null ? null : policy.getCreatedBy().getId();
         if (personId == null) {
             throw new PersonNotFoundException("A policy must reference an existing person (personId is missing)");
         }
-        policy.setCreatedBy(personServiceIml.findById(personId));
+        Person person = personServiceIml.findById(personId);
+        checkInsurableAge(person);
+
+        policy.setCreatedBy(person);
         return policyRepository.save(policy);
+    }
+
+    // Modificarea nu re-verifică vârsta: un client asigurat la 60 de ani rămâne asigurat și la 61.
+    // Polița trebuie să existe (404); altfel un PUT cu id inexistent ar emite o poliță pe ocolite.
+    @Override
+    public Policy update(Integer id, PolicyDto request) {
+        if (id == null) {
+            throw new PolicyNotFoundException("Policy id is missing");
+        }
+        Policy policy = findById(id);
+
+        if (request.getPersonId() == null) {
+            throw new PersonNotFoundException("A policy must reference an existing person (personId is missing)");
+        }
+        // Mutarea poliței pe alt client e, ca risc, o emitere nouă: regula de vârstă se aplică din nou.
+        if (!request.getPersonId().equals(policy.getCreatedBy().getId())) {
+            Person newOwner = personServiceIml.findById(request.getPersonId());
+            checkInsurableAge(newOwner);
+            policy.setCreatedBy(newOwner);
+        }
+
+        policy.setEligibility(request.getEligibility());
+        policy.setValidity(request.isValidity());
+        policy.setType(request.getType());
+        policy.setBenefitAndLimit(request.getBenefitAndLimit());
+        policy.setPrice(request.getPrice());
+        policy.setIssueDate(request.getIssueDate());
+        policy.setLastDayCoveragePeriod(request.getLastDayCoveragePeriod());
+        return policy;   // managed: dirty checking scrie UPDATE-ul la commit, fără save()
+    }
+
+    @Override
+    public Policy updatePrice(Integer id, double price) {
+        Policy policy = findById(id);
+        policy.setPrice(price);
+        return policy;
+    }
+
+    // Regulă de subscriere: decide cine poate cumpăra o poliță, nu cine poate exista ca persoană.
+    private void checkInsurableAge(Person person) {
+        int age = person.getAge();
+        if (age < MIN_INSURABLE_AGE || age > MAX_INSURABLE_AGE) {
+            throw new PersonAgeException("A policy can only be issued to a person aged "
+                    + MIN_INSURABLE_AGE + " to " + MAX_INSURABLE_AGE);
+        }
     }
 
     @Override

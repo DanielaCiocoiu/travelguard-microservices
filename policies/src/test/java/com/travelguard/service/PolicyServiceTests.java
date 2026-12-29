@@ -3,6 +3,7 @@ package com.travelguard.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.travelguard.controller.Setup;
 import com.travelguard.dto.PolicyDto;
+import com.travelguard.error.person.PersonAgeException;
 import com.travelguard.error.person.PersonNotFoundException;
 import com.travelguard.mappers.PolicyMapper;
 import com.travelguard.model.BenefitAndLimit;
@@ -18,6 +19,8 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -108,7 +111,7 @@ public class PolicyServiceTests {
         Policy policy = policy1;
         when(personServiceIml.findById(1)).thenReturn(person); // proprietarul din fixture are id 1
         when(policyRepository.save(ArgumentMatchers.any(Policy.class))).thenReturn(policy);
-        Policy created = policyServiceIml.save(policy);
+        Policy created = policyServiceIml.issue(policy);
         assertThat(created.getId()).isSameAs(policy.getId());
         verify(policyRepository).save(policy);
     }
@@ -123,13 +126,35 @@ public class PolicyServiceTests {
     }
 
     @Test
-    public void whenUpdatePolicy_shouldUpdatePolicy_ifFound() {
-        var policy = policy1;
-        policy.setId(2);
-        lenient().when(policyRepository.findById(policy.getId())).thenReturn(Optional.of(policy));
-        when(personServiceIml.findById(1)).thenReturn(person);
-        policyServiceIml.save(policy);
-        verify(policyRepository).save(policy);
+    public void whenUpdatePolicy_shouldChangeManagedPolicy_withoutSave() {
+        when(policyRepository.findById(2)).thenReturn(Optional.of(policy1));
+        PolicyDto request = new PolicyDto(2, true, Type.GROUP_TRAVEL_INSURANCE, BenefitAndLimit.SPORTS, 250.0,
+                LocalDateTime.of(2022, 1, 1, 0, 0), LocalDateTime.of(2022, 12, 31, 0, 0), 1);
+
+        Policy updated = policyServiceIml.update(2, request);
+
+        assertThat(updated).isSameAs(policy1);
+        assertThat(updated.getPrice()).isEqualTo(250.0);
+        verify(policyRepository, never()).save(any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {17, 61})
+    void issue_justOutsideAgeLimits_isRejected_andNotSaved(int age) {
+        when(personServiceIml.findById(1)).thenReturn(Setup.personBuilder("Maria", age, "spanish", List.of()));
+
+        assertThrows(PersonAgeException.class, () -> policyServiceIml.issue(policy1));
+        verify(policyRepository, never()).save(any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {18, 60})
+    void issue_exactlyAtAgeLimits_isSaved(int age) {
+        when(personServiceIml.findById(1)).thenReturn(Setup.personBuilder("Maria", age, "spanish", List.of()));
+
+        policyServiceIml.issue(policy1);
+
+        verify(policyRepository).save(policy1);
     }
 
     @Test
@@ -137,7 +162,7 @@ public class PolicyServiceTests {
         Policy policy = policy1.toBuilder().createdBy(null).build();
 
         // fără cascade, o poliță fără proprietar ar pica la flush cu FK violation (500); aici e 404 clar
-        assertThrows(PersonNotFoundException.class, () -> policyServiceIml.save(policy));
+        assertThrows(PersonNotFoundException.class, () -> policyServiceIml.issue(policy));
         verify(policyRepository, never()).save(any());
     }
 

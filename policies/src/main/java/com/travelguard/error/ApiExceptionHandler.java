@@ -1,6 +1,7 @@
 package com.travelguard.error;
 
 import com.travelguard.error.person.AccountLinkConflictException;
+import com.travelguard.error.person.PersonAgeException;
 import com.travelguard.error.person.PersonHasPoliciesException;
 import com.travelguard.error.person.PersonNotFoundException;
 import com.travelguard.error.policy.PolicyNotFoundException;
@@ -58,6 +59,12 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(AccountLinkConflictException.class)
     public ProblemDetail handleAccountLinkConflict(AccountLinkConflictException ex) {
         return problem(HttpStatus.CONFLICT, "Account link conflict", ex.getMessage());
+    }
+
+    // 422: cererea e validă ca format, dar regula de business o refuză (vârsta clientului)
+    @ExceptionHandler(PersonAgeException.class)
+    public ProblemDetail handlePersonAge(PersonAgeException ex) {
+        return problem(HttpStatus.UNPROCESSABLE_ENTITY, "Person not eligible", ex.getMessage());
     }
 
     // 409, plasă de siguranță: constrângere încălcată în DB (ex.: o poliță creată între verificare și delete).

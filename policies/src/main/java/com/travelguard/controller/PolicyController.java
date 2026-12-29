@@ -86,7 +86,7 @@ public class PolicyController {
     public ResponseEntity<PolicyDto> addPolicy(@Valid @RequestBody PolicyDto policyDto) {
         policyDto.setPolicyId(0);
         Policy policyToBeSaved = policyMapper.toEntity(policyDto);
-        Policy policySaved = policyService.save(policyToBeSaved);
+        Policy policySaved = policyService.issue(policyToBeSaved);
         logger.info("Created new policy {}", policySaved);
         policyMapper.toDto(policySaved);
         return new ResponseEntity<>(policyDto, HttpStatus.CREATED);
@@ -97,8 +97,7 @@ public class PolicyController {
     @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.OK)
     public PolicyDto savePolicy(@RequestBody PolicyDto policyDto) {
-        Policy policyToBeSaved = policyMapper.toEntity(policyDto);
-        Policy policySaved = policyService.save(policyToBeSaved);
+        Policy policySaved = policyService.update(policyDto.getPolicyId(), policyDto);
         logger.info("Updated new policy {}", policySaved);
         return policyMapper.toDto(policySaved);
     }
@@ -146,18 +145,7 @@ public class PolicyController {
     @PreAuthorize("hasRole('MODERATOR')")
     @PatchMapping("/policy/{id}/{price}")
     public ResponseEntity<Policy> updatePolicyPrice(@PathVariable int id, @PathVariable Double price) {
-        var thePolicy = policyService.findAll()
-                .stream()
-                .filter(d -> d.getId().equals(id))
-                .findFirst()
-                .orElse(null);
-        if (thePolicy != null) {
-            thePolicy.setPrice(price);
-            policyService.save(thePolicy);
-            return ResponseEntity.ok(thePolicy);
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+        return ResponseEntity.ok(policyService.updatePrice(id, price));   // 404 dacă nu există
     }
 
     @Operation(summary = "Export all policies to excel")

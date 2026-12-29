@@ -34,8 +34,6 @@ public class Person {
     @Column(name = "linked_at")
     private LocalDateTime linkedAt;
 
-    @Min(value = 18, message = "Age must be greater than or equal to 18")
-    @Max(value = 60, message = "Age must be less than or equal to 60")
     @Column(name = "age")
     private Integer age;
 

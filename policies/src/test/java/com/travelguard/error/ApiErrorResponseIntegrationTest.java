@@ -49,13 +49,13 @@ class ApiErrorResponseIntegrationTest {
         client.post().uri("/api/person")
                 .header("Authorization", bearer(secret, "ROLE_ADMIN"))
                 .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(Map.of("name", "Test", "age", 70, "nationality", "romanian"))
+                .bodyValue(Map.of("name", "Test", "age", 130, "nationality", "romanian"))
                 .exchange()
                 .expectStatus().isBadRequest()
                 .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .expectBody()
                 .jsonPath("$.title").isEqualTo("Validation failed")
-                .jsonPath("$.errors.age").isEqualTo("Age must be less than or equal to 60")
+                .jsonPath("$.errors.age").isEqualTo("Age must be less than or equal to 120")
                 .jsonPath("$.trace").doesNotExist();
     }
 

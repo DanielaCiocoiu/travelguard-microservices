@@ -22,7 +22,11 @@ public interface PolicyService {
 
     Policy findById(Integer theId);
 
-    Policy save(Policy policy);
+    Policy issue(Policy policy);
+
+    Policy update(Integer id, PolicyDto request);
+
+    Policy updatePrice(Integer id, double price);
 
     Boolean deleteById(Integer theId);
 
