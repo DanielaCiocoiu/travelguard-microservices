@@ -4,6 +4,8 @@ import com.travelguard.model.ERole;
 import com.travelguard.model.Role;
 import com.travelguard.repository.UserRepository;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -18,6 +20,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -60,6 +63,16 @@ class AuthApplicationTests {
                         .content("""
                 {"roles":["ROLE_ADMIN"]}"""))
                 .andExpect(status().isForbidden());
+    }
+
+    // Cu spring-boot-starter-data-rest pe classpath, UserRepository devenea endpoint REST (/users, cu hash-ul
+    // parolei), fara nicio linie de cod. /profile exista doar daca Spring Data REST e activ.
+    // ADMIN, ca 404 sa insemne "ruta nu exista", nu "rol insuficient".
+    @ParameterizedTest
+    @ValueSource(strings = {"/users", "/roles", "/profile"})
+    @WithMockUser(roles = "ADMIN")
+    void repositories_areNotExposedAsEndpoints(String path) throws Exception {
+        mvc.perform(get(path)).andExpect(status().isNotFound());
     }
 
 }
