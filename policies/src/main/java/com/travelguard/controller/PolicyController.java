@@ -84,12 +84,11 @@ public class PolicyController {
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/policy")
     public ResponseEntity<PolicyDto> addPolicy(@Valid @RequestBody PolicyDto policyDto) {
-        policyDto.setPolicyId(0);
+        policyDto.setPolicyId(null);   // null = entitate noua (vezi PersonController.addNewPerson)
         Policy policyToBeSaved = policyMapper.toEntity(policyDto);
         Policy policySaved = policyService.issue(policyToBeSaved);
         logger.info("Created new policy {}", policySaved);
-        policyMapper.toDto(policySaved);
-        return new ResponseEntity<>(policyDto, HttpStatus.CREATED);
+        return new ResponseEntity<>(policyMapper.toDto(policySaved), HttpStatus.CREATED);
     }
 
     @Operation(summary = "Update a policy")

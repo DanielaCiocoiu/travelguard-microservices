@@ -1,5 +1,6 @@
 package com.travelguard.controller;
 
+import com.travelguard.support.PostgresIntegrationTest;
 import com.travelguard.model.Person;
 import com.travelguard.repository.PersonRepository;
 import org.junit.jupiter.api.Test;
@@ -8,7 +9,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 import java.time.LocalDateTime;
@@ -16,19 +16,17 @@ import java.util.Map;
 
 import static com.travelguard.support.TestTokens.bearer;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD;
 
 /**
  * PUT /api/person/{id}/account pe server real (RANDOM_PORT): securitate, validare, reguli 409 și starea din DB.
  *
- * Date: seed-ul Flyway (H2); după V4 nicio persoană nu e legată de un cont. 999 nu există.
+ * Date: seed-ul Flyway (PostgreSQL); după V4 nicio persoană nu e legată de un cont. 999 nu există.
  * TestTokens pune subject = "test-" + rol în minuscule, deci MODERATOR-ul din teste e "test-role_moderator".
- * Fără @Transactional pe test (vezi PersonUpdateIntegrationTest); starea se resetează cu @DirtiesContext.
+ * Fără @Transactional pe test (vezi PersonUpdateIntegrationTest); starea se resetează în PostgresIntegrationTest.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "eureka.client.enabled=false")
-@DirtiesContext(classMode = AFTER_EACH_TEST_METHOD)
-class PersonLinkAccountIntegrationTest {
+class PersonLinkAccountIntegrationTest extends PostgresIntegrationTest {
 
     private static final String MODERATOR = "ROLE_MODERATOR";
     private static final String MODERATOR_SUBJECT = "test-role_moderator";

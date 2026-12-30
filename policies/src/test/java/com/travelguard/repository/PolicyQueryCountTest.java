@@ -1,5 +1,6 @@
 package com.travelguard.repository;
 
+import com.travelguard.support.PostgresIntegrationTest;
 import com.travelguard.model.Person;
 import com.travelguard.model.Policy;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @DataJpaTest(properties = "spring.jpa.properties.hibernate.session_factory.statement_inspector="
         + "com.travelguard.repository.SqlStatementCounter")
-class PolicyQueryCountTest {
+class PolicyQueryCountTest extends PostgresIntegrationTest {
 
     @Autowired
     private PolicyRepository policyRepository;

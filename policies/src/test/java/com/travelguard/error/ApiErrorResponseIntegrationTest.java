@@ -1,5 +1,6 @@
 package com.travelguard.error;
 
+import com.travelguard.support.PostgresIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,14 +17,14 @@ import static com.travelguard.support.TestTokens.bearer;
  * MockMvc nu face dispatch-ul de eroare către /error, deci nu ar fi reprodus bug-urile de dinainte
  * (500 + stack trace la 404, body ignorat la @ResponseStatus(reason)).
  *
- * Date: seed-ul Flyway real (H2). Persoana 4 are polițe; 999 nu există.
+ * Date: seed-ul Flyway real (PostgreSQL). Persoana 4 are polițe; 999 nu există.
  *
  * Înainte de ApiExceptionHandler:  GET 999 -> 500 (+ trace),  POST age 70 -> 500,  DELETE 4 -> 400 (SQL în body)
  * După:                            404,                       400 (errors.age),   409
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "eureka.client.enabled=false")
-class ApiErrorResponseIntegrationTest {
+class ApiErrorResponseIntegrationTest extends PostgresIntegrationTest {
 
     @Autowired
     private WebTestClient client;

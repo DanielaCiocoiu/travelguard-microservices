@@ -1,5 +1,6 @@
 package com.travelguard.controller;
 
+import com.travelguard.support.PostgresIntegrationTest;
 import jakarta.persistence.EntityManagerFactory;
 import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
@@ -23,12 +24,12 @@ import static org.hamcrest.Matchers.empty;
  * maparea rulează în tranzacție (altfel 500 din LazyInitializationException) și polițele întregii
  * pagini vin dintr-un singur query (@BatchSize), nu câte unul pe persoană (N+1).
  *
- * Date: seed-ul Flyway real (H2), 21 de persoane. Testele doar citesc, deci fără @DirtiesContext.
+ * Date: seed-ul Flyway real (PostgreSQL), 21 de persoane.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {"eureka.client.enabled=false",
                 "spring.jpa.properties.hibernate.generate_statistics=true"})
-class PersonPageIntegrationTest {
+class PersonPageIntegrationTest extends PostgresIntegrationTest {
 
     @Autowired
     private WebTestClient client;

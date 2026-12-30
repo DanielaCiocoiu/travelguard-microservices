@@ -1,5 +1,6 @@
 package com.travelguard.repository;
 
+import com.travelguard.support.PostgresIntegrationTest;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,12 +11,12 @@ import org.springframework.dao.DataIntegrityViolationException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Rulează pe schema și seed-ul reale (Flyway V1 + V2) într-un H2 embedded.
+ * Rulează pe schema și seed-ul reale (Flyway), pe PostgreSQL.
  * În seed, persoana 4 deține polițele 9, 10 și 11.
  */
 // TEMPORAR, pentru debug: valorile parametrilor din SQL (Hibernate 6). Se scoate după fix.
 @DataJpaTest
-class PolicyDeleteCascadeTest {
+class PolicyDeleteCascadeTest extends PostgresIntegrationTest {
 
     @Autowired
     private PolicyRepository policyRepository;

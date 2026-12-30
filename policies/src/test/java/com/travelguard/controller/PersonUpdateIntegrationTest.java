@@ -1,5 +1,6 @@
 package com.travelguard.controller;
 
+import com.travelguard.support.PostgresIntegrationTest;
 import com.travelguard.model.Person;
 import com.travelguard.repository.PersonRepository;
 import org.junit.jupiter.api.Test;
@@ -7,7 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 import java.util.List;
@@ -16,7 +16,6 @@ import java.util.Map;
 import static com.travelguard.support.TestTokens.bearer;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
-import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD;
 
 /**
  * PUT /api/person/{id} pe un server real (RANDOM_PORT), cu verificare și în DB, nu doar în răspuns.
@@ -27,14 +26,13 @@ import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER
  *
  * Fără @Transactional pe test: tranzacția testului ar ține sesiunea deschisă și colecția s-ar încărca
  * fără excepție, iar rollback-ul ar împiedica orice commit. Cu RANDOM_PORT cererea rulează pe thread-ul
- * serverului, cu tranzacția ei proprie; starea se resetează cu @DirtiesContext.
+ * serverului, cu tranzacția ei proprie; starea se resetează în PostgresIntegrationTest.
  *
- * Date: seed-ul Flyway real (H2). Persoana 4 are polițele 9, 10, 11; 999 nu există.
+ * Date: seed-ul Flyway real (PostgreSQL). Persoana 4 are polițele 9, 10, 11; 999 nu există.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "eureka.client.enabled=false")
-@DirtiesContext(classMode = AFTER_EACH_TEST_METHOD)
-class PersonUpdateIntegrationTest {
+class PersonUpdateIntegrationTest extends PostgresIntegrationTest {
 
     @Autowired
     private WebTestClient client;

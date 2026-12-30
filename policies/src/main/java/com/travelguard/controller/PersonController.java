@@ -74,7 +74,9 @@ public class PersonController {
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('MODERATOR')")
     public PersonDto addNewPerson(@Valid @RequestBody PersonDto personDto) {
-        personDto.setId(0);
+        // null = entitate noua -> persist. Cu 0, Spring Data face merge, iar Hibernate 6.6 arunca
+        // OptimisticLockException (id generat, dar fara rand in DB); inainte facea INSERT.
+        personDto.setId(null);
         Person personToBeSaved = personMapper.toEntity(personDto);
         Person personSaved = personService.save(personToBeSaved);
         logger.info("Created new person {}", personSaved);

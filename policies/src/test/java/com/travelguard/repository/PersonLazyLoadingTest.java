@@ -1,5 +1,6 @@
 package com.travelguard.repository;
 
+import com.travelguard.support.PostgresIntegrationTest;
 import com.travelguard.model.Person;
 import com.travelguard.model.Policy;
 import org.hibernate.LazyInitializationException;
@@ -20,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 @DataJpaTest
 @Transactional(propagation = Propagation.NOT_SUPPORTED) // anulează tranzacția implicită din @DataJpaTest
-class PersonLazyLoadingTest {
+class PersonLazyLoadingTest extends PostgresIntegrationTest {
 
     @Autowired
     private PersonRepository personRepository;

@@ -1,0 +1,114 @@
+# docker compose up --build
+# Parolele vin din .env (vezi .env.example). ":?" = compose refuza sa porneasca daca lipsesc.
+# Porturile sunt legate de 127.0.0.1: accesibile doar de pe masina ta, nu din retea.
+name: travelguard
+
+services:
+
+  # ---------- infrastructura ----------
+
+  postgres:
+    image: postgres:17-alpine        # aceeasi versiune ca in PostgresIntegrationTest
+    environment:
+      POSTGRES_DB: policies
+      POSTGRES_USER: policies
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD lipseste din .env}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"   # ca sa poti porni policies si din IntelliJ
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # -h 127.0.0.1: la prima pornire, serverul temporar de initializare asculta doar pe socket,
+      # iar fara -h ar parea gata prea devreme
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "policies", "-d", "policies"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mongo:
+    image: mongo:7                    # fara port publicat: doar auth are treaba cu el
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mailpit:                            # SMTP fals: prinde emailurile, nu le trimite
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  # ---------- servicii ----------
+
+  eureka:
+    image: travelguard/eureka
+    build:
+      context: .
+      args: { MODULE: eureka }
+    ports:
+      - "127.0.0.1:8761:8761"
+
+  auth:
+    image: travelguard/auth
+    build:
+      context: .
+      args: { MODULE: auth }
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET lipseste din .env}
+      MONGODB_URI: mongodb://mongo:27017/auth
+      EUREKA_URL: http://eureka:8761/eureka/
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+    depends_on:
+      mongo: { condition: service_healthy }
+      eureka: { condition: service_started }
+
+  policies:                           # fara port publicat: se ajunge la el doar prin gateway
+    image: travelguard/policies
+    build:
+      context: .
+      args: { MODULE: policies }
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET lipseste din .env}
+      DB_URL: jdbc:postgresql://postgres:5432/policies
+      DB_USERNAME: policies
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD lipseste din .env}
+      EUREKA_URL: http://eureka:8761/eureka/
+    depends_on:
+      postgres: { condition: service_healthy }
+      eureka: { condition: service_started }
+
+  email:                              # idem: 8083 ramane in reteaua interna
+    image: travelguard/email
+    build:
+      context: .
+      args: { MODULE: email }
+    environment:
+      # cerut de SecurityConfig din jar-ul policies; dispare odata cu dependenta (Kafka)
+      APP_JWT_SECRET: ${JWT_SECRET:?JWT_SECRET lipseste din .env}
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      EUREKA_URL: http://eureka:8761/eureka/
+    depends_on:
+      mailpit: { condition: service_started }
+      eureka: { condition: service_started }
+
+  gateway:                            # singura intrare in sistem
+    image: travelguard/gateway
+    build:
+      context: .
+      args: { MODULE: gateway }
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET lipseste din .env}
+      EUREKA_URL: http://eureka:8761/eureka/
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      eureka: { condition: service_started }
+
+volumes:
+  postgres-data:
+  mongo-data:

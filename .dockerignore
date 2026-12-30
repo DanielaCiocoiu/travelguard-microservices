@@ -1,0 +1,11 @@
+**/target
+.git
+.idea
+.run
+_to_delete
+docs
+logs
+**/*.log
+# secretele nu ajung in contextul de build, deci nici in vreun layer
+.env
+.env.*

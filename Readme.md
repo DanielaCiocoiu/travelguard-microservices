@@ -2,7 +2,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 17" />
-  <img src="https://img.shields.io/badge/Spring_Boot-3.0.4-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot 3.0.4" />
+  <img src="https://img.shields.io/badge/Spring_Boot-3.5-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot 3.5" />
   <img src="https://img.shields.io/badge/Spring_Cloud-Eureka%20%26%20Gateway-6DB33F?style=for-the-badge" alt="Spring Cloud" />
   <img src="https://img.shields.io/badge/MongoDB-Auth-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB" />
   <img src="https://img.shields.io/badge/Maven-Multi-module-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white" alt="Maven" />
@@ -21,7 +21,7 @@ TravelGuard is a portfolio-ready microservices project designed to showcase real
 - asynchronous/integration workflows for email operations
 - REST client consumption for internal service communication
 
-The platform is built with Java 17, Spring Boot 3.0.x, Spring Cloud, JPA, Flyway, H2, MongoDB, and JWT-based security.
+The platform is built with Java 17, Spring Boot 3.5, Spring Cloud, JPA, Flyway, PostgreSQL, MongoDB, and JWT-based security.
 
 ## Architecture
 
@@ -33,7 +33,7 @@ flowchart LR
     Gateway --> Email[Email Service\nemail]
     Gateway --> Rest[REST Consumer\nrest]
 
-    Policy --> DB[(H2 / Relational DB)]
+    Policy --> DB[(PostgreSQL)]
     Policy --> Flyway[Flyway Migrations]
     Auth --> Mongo[(MongoDB)]
     Rest --> Policy
@@ -60,7 +60,7 @@ flowchart LR
 
 - Java 17
 - Maven multi-module build
-- Spring Boot 3.0.4
+- Spring Boot 3.5.16, Spring Cloud 2025.0.3
 - Spring Cloud Gateway
 - Spring Cloud Netflix Eureka
 - Spring Security
@@ -68,8 +68,9 @@ flowchart LR
 - JPA / Hibernate
 - Hibernate Validator
 - Flyway
-- H2 Database
+- PostgreSQL 17
 - MongoDB
+- Docker Compose, Testcontainers
 - Swagger / OpenAPI
 - MapStruct
 
@@ -80,6 +81,9 @@ travelguard-microservices/
 ├── pom.xml
 ├── Readme.md
 ├── .gitignore
+├── .env.example
+├── Dockerfile
+├── docker-compose.yml
 ├── auth/
 │   ├── pom.xml
 │   └── src/
@@ -104,31 +108,41 @@ travelguard-microservices/
 
 ## Prerequisites
 
-Before starting the services, make sure you have:
-
-- Java 17+
-- Maven 3.8+
-- MongoDB running locally or via Docker
-- H2 available through application configuration for local development
-- IDE such as IntelliJ IDEA or VS Code
+- Docker (Docker Desktop on Windows/macOS)
+- Java 17+ and Maven 3.8+, only to run the tests or a service outside Docker
 
 ## Quick Start
 
-From the project root:
-
 ```bash
-mvn clean install
+cp .env.example .env        # then set your own values
+docker compose up --build
 ```
 
-Start the services in the recommended order:
+| What | URL |
+| --- | --- |
+| API (gateway, the only entry point) | `http://localhost:8080` |
+| Eureka dashboard | `http://localhost:8761` |
+| Mailpit (captured emails) | `http://localhost:8025` |
+
+After startup, services need up to about a minute to find each other through Eureka. Until then the gateway answers `503`.
+
+`docker compose down` keeps the data; `docker compose down -v` also deletes the databases. The `rest` module is not part of the Compose stack.
+
+### Running `policies` from the IDE
 
 ```bash
-mvn spring-boot:run -pl eureka
-mvn spring-boot:run -pl auth
-mvn spring-boot:run -pl policies
-mvn spring-boot:run -pl gateway
-mvn spring-boot:run -pl email
+docker compose up -d postgres eureka
 ```
+
+Then start `PoliciesApplication` with `JWT_SECRET` and `DB_PASSWORD` set to the values from `.env`.
+
+### Tests
+
+```bash
+mvn test
+```
+
+Docker must be running: `policies` is tested on a real PostgreSQL and `auth` on a real MongoDB, both through Testcontainers.
 
 ## Core Domain Model
 
@@ -188,7 +202,7 @@ Validation annotations used in the project:
 ## Persistence Design
 
 - `policies` uses Spring Data JPA and Hibernate
-- local persistence is backed by H2
+- data is stored in PostgreSQL, locally and in the integration tests
 - Flyway manages database schemas and versioning
 - a one-to-many unidirectional mapping is used between `Policy` and `Person`
 
@@ -382,7 +396,6 @@ Add screenshot here: docs/images/auth-flow.png
 
 ## Recommended Enhancements
 
-- add Docker Compose for local environment startup
 - add a centralized configuration server
 - add integration tests for auth and policy services
 - add CI/CD pipeline with Maven and test reporting

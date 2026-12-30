@@ -1,5 +1,6 @@
 package com.travelguard.controller;
 
+import com.travelguard.support.PostgresIntegrationTest;
 import com.travelguard.model.Policy;
 import com.travelguard.repository.PolicyRepository;
 import org.junit.jupiter.api.Test;
@@ -9,14 +10,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 import java.util.Map;
 
 import static com.travelguard.support.TestTokens.bearer;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD;
 
 /**
  * Regula de vârstă 18-60 se aplică la emiterea poliței, nu la modificarea ei.
@@ -25,8 +24,7 @@ import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "eureka.client.enabled=false")
-@DirtiesContext(classMode = AFTER_EACH_TEST_METHOD)
-class PolicyIssueIntegrationTest {
+class PolicyIssueIntegrationTest extends PostgresIntegrationTest {
 
     private static final int AGED_85 = 2;
     private static final int AGED_60 = 19;
@@ -57,7 +55,9 @@ class PolicyIssueIntegrationTest {
         long before = policyRepository.count();
 
         send(HttpMethod.POST, policy(0, AGED_60, 150))
-                .expectStatus().isCreated();
+                .expectStatus().isCreated()
+                .expectBody()
+                .jsonPath("$.policyId").isEqualTo(22);   // id-ul generat (seed-ul are 21), nu cel din cerere
 
         assertThat(policyRepository.count()).isEqualTo(before + 1);
     }
